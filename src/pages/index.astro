@@ -225,11 +225,12 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       <p class="label">About us</p>
       <p class="big" data-reveal="up"><span>More than a padel court delivered at your door.</span> A team that listens to your ideas and needs, finds creative solutions and speaks your language.</p>
       <div class="team">
-        {[['damir', 'Damir Pastuhović', 'Co-founder, Sales Director'], ['nenad', 'Nenad Kotur', 'Co-founder, Financial Director']].map(([id, name, role]) => (
+        {[['damir', 'Damir Pastuhović', 'Co-founder, Sales Director', 'https://www.linkedin.com/in/damir-pastuhovic-967a20a7/'], ['nenad', 'Nenad Kotur', 'Co-founder, Financial Director', 'https://www.linkedin.com/in/nenadkotur/']].map(([id, name, role, li]) => (
           <article class="member" data-reveal="up">
             <Picture pictureAttributes={{ "data-reveal": "img" }} src={person(id)} formats={fmt} alt={name} widths={[400, 800]} sizes="(max-width: 860px) 50vw, 25vw" class="member-img" />
             <h3>{name}</h3>
             <p class="label soft">{role}</p>
+            <a class="member-li label" href={li} target="_blank" rel="noopener">LinkedIn ↗</a>
           </article>
         ))}
       </div>
@@ -653,6 +654,9 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   .guide-text { padding: clamp(48px, 6vw, 96px) var(--pad); display: flex; flex-direction: column; justify-content: flex-end; }
   .guide-text .soft { font-size: 19px; max-width: 42ch; margin: 28px 0 40px; }
   .big-news input { font-size: 20px; }
+
+  .member-li { display: inline-block; margin-top: 14px; border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: border-color .25s; }
+  .member-li:hover { border-color: var(--ink); }
 
   /* 7. People */
   .people { display: grid; grid-template-columns: 96px 1fr; margin-top: clamp(96px, 12vw, 180px); border-top: 1px solid var(--line); min-height: 92vh; }
