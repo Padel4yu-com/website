@@ -524,6 +524,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   .lede { font-size: clamp(18px, 1.5vw, 22px); max-width: 34ch; }
   .hero-cta { display: flex; margin-top: 32px; }
   .hero-cta .cell { color: var(--cream); }
+  .hero-cta .cell:hover { background: var(--ink); border-color: var(--ink); color: var(--cream); }
   :global(.js) .intro > * { opacity: 0; transform: translateY(46px); animation: rise 1.2s cubic-bezier(.16,1,.3,1) forwards; }
   :global(.js) .intro > :nth-child(1) { animation-delay: .15s; }
   :global(.js) .intro > :nth-child(2) { animation-delay: .25s; }
