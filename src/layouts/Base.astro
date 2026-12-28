@@ -214,9 +214,13 @@ const nav = [
       .dock { position: fixed; z-index: 25; left: var(--pad); right: var(--pad); bottom: 18px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; transform: translateY(140%); transition: transform .6s cubic-bezier(.16,1,.3,1); }
       .dock.on, .menu-open .dock { transform: none; }
       .dock > * { pointer-events: auto; }
-      .dock-home { display: grid; place-items: center; width: 44px; height: 44px; background: rgba(247,247,244,.92); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .4s cubic-bezier(.16,1,.3,1); }
-      .dock-home:hover { transform: rotate(-90deg); }
+      .dock-home { display: grid; place-items: center; width: 44px; height: 44px; background: rgba(247,247,244,.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
       .dock-home img { width: 26px; height: 26px; }
+      /* Hover: the ring wipes away round its circle and draws itself back in. */
+      @property --ring { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+      .dock-home img { -webkit-mask: conic-gradient(from 40deg, #000 var(--ring), transparent 0); mask: conic-gradient(from 40deg, #000 var(--ring), transparent 0); }
+      @media (hover: hover) { .dock-home:hover img { animation: ringDraw .9s cubic-bezier(.65,0,.35,1); } }
+      @keyframes ringDraw { 0% { --ring: 100%; } 45% { --ring: 0%; } 55% { --ring: 0%; } 100% { --ring: 100%; } }
       .dock-r { display: flex; gap: 6px; }
       .pill { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; font-size: 15px; font-weight: 500; color: var(--ink); background: rgba(247,247,244,.92); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: background .25s, color .25s, border-color .25s; }
       @media (hover: hover) { .pill:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); } }
