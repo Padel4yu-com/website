@@ -452,6 +452,8 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
         box.classList.toggle('back', prev > i && !(prev === panels.length - 1 && i === 0));
         panels.forEach((el, k) => { el.classList.toggle('on', k === i); el.classList.toggle('out', k === prev); });
         clearTimeout((box as any)._out); (box as any)._out = setTimeout(() => panels[prev]?.classList.remove('out'), 1100);
+        // once the change has played, drop the animation state so nothing can replay it
+        clearTimeout((box as any)._mv); (box as any)._mv = setTimeout(() => box.classList.remove('moved', 'back'), 2100);
         box.querySelector('[data-qnum]')!.textContent = String(i + 1).padStart(2, '0');
       };
       // Each quote is cut into its lines, so the lines can rise in one by one.
@@ -466,7 +468,8 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
         bq.innerHTML = lines.map((l, k) => `<span class="ln"><span style="--l:${k}">${l.join(' ')}</span></span>`).join(' ');
       });
       document.fonts.ready.then(split);
-      let rs = 0; addEventListener('resize', () => { clearTimeout(rs); rs = window.setTimeout(split, 200); });
+      // re-cut the lines only when the width changes: phones fire resize while scrolling as the address bar moves
+      let rs = 0, lastW = innerWidth; addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rs); rs = window.setTimeout(split, 200); });
 
       // On phones the quotes move on by themselves every few seconds while you look at them;
       // tapping a person picks them and the timer starts again from there.
