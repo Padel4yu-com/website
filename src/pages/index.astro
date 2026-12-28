@@ -85,7 +85,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     <!-- 1. Hero -->
     <section class="hero">
       <Picture src={photo('olympia-vodice', 2)} formats={fmt} alt="Olympia Padel by the sea at Vodice" widths={[800, 1400, 2000, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="cover" />
-      <div class="hero-text">
+      <div class="hero-text intro">
         <p class="label">Padel4yu × Greenset · Hotels, villas and clubs</p>
         <h1>We know padel.</h1>
         <p class="lede">In partnership with Greenset, we support you all the way, from the first idea to a court ready to play.</p>
@@ -97,15 +97,15 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     <!-- 2. Statement -->
     <section class="statement">
       <p class="label">Padel courts for all</p>
-      <p class="big"><span>From an idea to a mission: to introduce and establish padel in the Adriatic and Mediterranean.</span> We are taking one of the fastest growing sports in the world there, as the chosen partner, whatever the project.</p>
+      <p class="big" data-reveal="up"><span>From an idea to a mission: to introduce and establish padel in the Adriatic and Mediterranean.</span> We are taking one of the fastest growing sports in the world there, as the chosen partner, whatever the project.</p>
     </section>
 
     <!-- 3. Three segments -->
     <section class="segments">
       {segments.map((s, i) => (
         <a class="seg" href="#contact">
-          <Picture src={s.img} formats={fmt} alt={s.alt} widths={[600, 900, 1300]} sizes="(max-width: 860px) 100vw, 33vw" class="seg-img" />
-          <div class="seg-text">
+          <Picture pictureAttributes={{ "data-reveal": "img" }} src={s.img} formats={fmt} alt={s.alt} widths={[600, 900, 1300]} sizes="(max-width: 860px) 100vw, 33vw" class="seg-img" />
+          <div class="seg-text" data-reveal="up" style={`--d:${i * 0.08}s`}>
             <p class="label"><span class="num">{pad(i)}</span>{s.label}</p>
             <h2>{s.title}</h2>
             <p>{s.text}</p>
@@ -146,12 +146,12 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     <section id="projects" class="projects">
       <div class="head">
         <p class="label">Projects</p>
-        <h2 class="h-big">Built across the Adriatic and the Balkans</h2>
+        <h2 class="h-big" data-reveal="up">Built across the Adriatic and the Balkans</h2>
       </div>
       <div class="proj-grid">
         {projects.map((p, i) => (
           <article class={`proj${i < 2 ? ' wide' : ''}`}>
-            <Picture src={photo(p.data.photos, 1)} formats={fmt} alt={`${p.data.name}, ${p.data.place}`} widths={[500, 800, 1200]} sizes={i < 2 ? '(max-width: 860px) 100vw, 50vw' : '(max-width: 860px) 100vw, 25vw'} class="proj-img" />
+            <Picture pictureAttributes={{ "data-reveal": "img" }} src={photo(p.data.photos, 1)} formats={fmt} alt={`${p.data.name}, ${p.data.place}`} widths={[500, 800, 1200]} sizes={i < 2 ? '(max-width: 860px) 100vw, 50vw' : '(max-width: 860px) 100vw, 25vw'} class="proj-img" />
             <p class="label proj-meta"><span>{pad(i)}</span><span>{segmentName[p.data.segment]}</span><span>{p.data.place}, {p.data.country}</span></p>
             <h3>{p.data.name}</h3>
             {p.data.courts !== 'confirm' && <p class="soft">{p.data.courts}</p>}
@@ -172,7 +172,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     <section id="courts" class="courts" data-courts>
       <div class="head">
         <p class="label">Our padel courts</p>
-        <h2 class="h-big">Three Greenset models</h2>
+        <h2 class="h-big" data-reveal="up">Three Greenset models</h2>
       </div>
       <div class="tabs" role="tablist">
         {models.map((m, i) => <button type="button" role="tab" class={`cell tab${i === 0 ? ' on' : ''}`} data-tab={i} aria-selected={i === 0 ? 'true' : 'false'}>{m.name}</button>)}
@@ -180,15 +180,15 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       {models.map((m, i) => (
         <div class={`model${i === 0 ? ' on' : ''}`} data-model={i} role="tabpanel">
           <div class="model-top">
-            <p class="model-line">{m.line}</p>
-            <Picture src={court(m.id)} formats={fmt} alt={`Greenset ${m.name} padel court`} widths={[600, 1000, 1400]} sizes="(max-width: 860px) 100vw, 45vw" class="court-img" />
+            <p class="model-line" data-reveal="up">{m.line}</p>
+            <Picture pictureAttributes={{ "data-reveal": "img" }} src={court(m.id)} formats={fmt} alt={`Greenset ${m.name} padel court`} widths={[600, 1000, 1400]} sizes="(max-width: 860px) 100vw, 45vw" class="court-img" />
           </div>
           <dl class="spec">
-            <div><dt>Model</dt><dd class="court-name">{m.name}</dd></div>
-            <div><dt>Use</dt><dd>Outdoor and indoor</dd></div>
-            <div><dt>Glass walls</dt><dd>{m.glass[0]} outdoor · {m.glass[1]} indoor</dd></div>
-            {specs.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
-            <div><dt>Where to see it</dt><dd>{m.seen}</dd></div>
+            <div data-reveal="up"><dt>Model</dt><dd class="court-name">{m.name}</dd></div>
+            <div data-reveal="up" style="--d:.04s"><dt>Use</dt><dd>Outdoor and indoor</dd></div>
+            <div data-reveal="up" style="--d:.08s"><dt>Glass walls</dt><dd>{m.glass[0]} outdoor · {m.glass[1]} indoor</dd></div>
+            {specs.map(([k, v], r) => <div data-reveal="up" style={`--d:${(r + 3) * 0.04}s`}><dt>{k}</dt><dd>{v}</dd></div>)}
+            <div data-reveal="up" style="--d:.4s"><dt>Where to see it</dt><dd>{m.seen}</dd></div>
           </dl>
           <a class="cell cta model-cta" href="#contact">Ask about {m.name}</a>
         </div>
@@ -199,21 +199,21 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     <section id="process" class="process">
       <div class="head">
         <p class="label">Our process</p>
-        <h2 class="h-big">Seven steps to the first match</h2>
+        <h2 class="h-big" data-reveal="up">Seven steps to the first match</h2>
       </div>
       <dl class="spec steps">
-        {steps.map(([t, d], i) => <div><dt><span class="num">{pad(i)}</span>{t}</dt><dd>{d}</dd></div>)}
+        {steps.map(([t, d], i) => <div data-reveal="up" style={`--d:${i * 0.05}s`}><dt><span class="num">{pad(i)}</span>{t}</dt><dd>{d}</dd></div>)}
       </dl>
     </section>
 
     <!-- 6c. About and team -->
     <section id="about" class="about">
       <p class="label">About us</p>
-      <p class="big"><span>More than a padel court delivered at your door.</span> A team that listens to your ideas and needs, finds creative solutions and speaks your language.</p>
+      <p class="big" data-reveal="up"><span>More than a padel court delivered at your door.</span> A team that listens to your ideas and needs, finds creative solutions and speaks your language.</p>
       <div class="team">
         {[['damir', 'Damir Pastuhović', 'Co-founder, Sales Director'], ['nenad', 'Nenad Kotur', 'Co-founder, Financial Director']].map(([id, name, role]) => (
-          <article class="member">
-            <Picture src={person(id)} formats={fmt} alt={name} widths={[400, 800]} sizes="(max-width: 860px) 50vw, 25vw" class="member-img" />
+          <article class="member" data-reveal="up">
+            <Picture pictureAttributes={{ "data-reveal": "img" }} src={person(id)} formats={fmt} alt={name} widths={[400, 800]} sizes="(max-width: 860px) 50vw, 25vw" class="member-img" />
             <h3>{name}</h3>
             <p class="label soft">{role}</p>
           </article>
@@ -237,7 +237,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
         {quotes.map((q, i) => (
           <figure class={`q${i === 0 ? ' on' : ''}`} data-qpanel={i}>
             <blockquote>“{q.text}”</blockquote>
-            <Picture src={q.img} formats={fmt} alt={q.name} widths={[400, 700]} sizes="(max-width: 860px) 70vw, 28vw" class="q-img" />
+            <Picture pictureAttributes={{ "data-reveal": "img" }} src={q.img} formats={fmt} alt={q.name} widths={[400, 700]} sizes="(max-width: 860px) 70vw, 28vw" class="q-img" />
             <figcaption class="label"><span>{q.name}</span><span>{q.role}</span></figcaption>
           </figure>
         ))}
@@ -248,11 +248,11 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     <section id="faq" class="faq">
       <div class="head">
         <p class="label">FAQ</p>
-        <h2 class="h-big">Before you build</h2>
+        <h2 class="h-big" data-reveal="up">Before you build</h2>
       </div>
       <div class="faq-list">
         {faq.map(([q, a], i) => (
-          <details>
+          <details data-reveal="up" style={`--d:${i * 0.04}s`}>
             <summary><span class="num">{pad(i)}</span><span class="faq-q">{q}</span><span class="label faq-open">Read</span></summary>
             <p>{a}</p>
           </details>
@@ -262,10 +262,10 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 
     <!-- 7c. Guide -->
     <section id="guide" class="guide">
-      <Picture src={photo('padel-embassy', 4)} formats={fmt} alt="Padel Embassy, Zagreb" widths={[700, 1100, 1500]} sizes="(max-width: 860px) 100vw, 50vw" class="guide-img" />
-      <div class="guide-text">
+      <Picture pictureAttributes={{ "data-reveal": "img" }} src={photo('padel-embassy', 4)} formats={fmt} alt="Padel Embassy, Zagreb" widths={[700, 1100, 1500]} sizes="(max-width: 860px) 100vw, 50vw" class="guide-img" />
+      <div class="guide-text" data-reveal="up">
         <p class="label">Free guide · 12 pages</p>
-        <h2 class="h-big">10 winning tips for your padel facility</h2>
+        <h2 class="h-big" data-reveal="up">10 winning tips for your padel facility</h2>
         <p class="soft">How to plan and build a padel court: measurements, surface, maintenance, building permits and how to make the most of your income. Leave your email and we send it to you.</p>
         <form class="news big-news" onsubmit="event.preventDefault(); this.querySelector('button').textContent = 'Preview: connected at launch';">
           <input type="email" name="email" placeholder="Your email" aria-label="Your email" required />
@@ -278,7 +278,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     <section id="contact" class="contact">
       <div>
         <p class="label">Start a project</p>
-        <h2 class="h-big">Tell us about the place.</h2>
+        <h2 class="h-big" data-reveal="up">Tell us about the place.</h2>
         <p class="soft">Where it is, indoor or outdoor, how many courts. We come back with a first plan and a quotation.</p>
         <p class="label contact-person">Damir Pastuhović · Co-founder, Sales Director</p>
         <p class="contact-lines"><a href="tel:+46723997586">+46 (0) 72 399 75 86</a><a href="mailto:info@padel4yu.com">info@padel4yu.com</a></p>
@@ -302,29 +302,43 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   </main>
 
   <script>
-    // Why Padel4yu: the scroll position picks the point; photo, heading and list follow.
+    // Why Padel4yu: runs on a timer by itself; the moment you scroll, the scroll takes over,
+    // and when you stop, the timer carries on from where you are.
     const why = document.querySelector<HTMLElement>('[data-why]');
     if (why) {
       const imgs = why.querySelectorAll<HTMLElement>('[data-img]');
       const heads = why.querySelectorAll<HTMLElement>('[data-head]');
       const items = why.querySelectorAll<HTMLElement>('[data-item]');
-      const n = items.length;
-      let last = -1;
-      const tick = () => {
-        const r = why.getBoundingClientRect();
-        const span = r.height - innerHeight;
-        const t = span > 0 ? Math.min(Math.max(-r.top / span, 0), 0.9999) : 0;
-        const i = Math.floor(t * n);
-        why.style.setProperty('--p', String((t * n) % 1));
-        if (i !== last) {
-          [imgs, heads, items].forEach((list) => list.forEach((el, k) => el.classList.toggle('on', k === i)));
-          last = i;
-        }
+      const n = items.length, STEP = 5200, IDLE = 1400;
+      const wide = matchMedia('(min-width: 861px)');
+      let v = 0, shown = -1, pinned = false, lastY = scrollY, lastInput = -1e9, last = performance.now();
+      const span = () => why.offsetHeight - innerHeight;
+      const fromScroll = () => Math.min(Math.max(-why.getBoundingClientRect().top / span(), 0), 0.9999) * n;
+      const render = () => {
+        const i = Math.floor(v) % n;
+        why.style.setProperty('--p', String(v - Math.floor(v)));
+        if (i !== shown) { [imgs, heads, items].forEach((l) => l.forEach((el, k) => el.classList.toggle('on', k === i))); shown = i; }
       };
-      const mq = matchMedia('(min-width: 861px)');
-      const on = () => (mq.matches ? addEventListener('scroll', tick, { passive: true }) : removeEventListener('scroll', tick));
-      mq.addEventListener('change', on); on(); tick();
-      items.forEach((el, k) => el.addEventListener('click', () => scrollTo({ top: why.offsetTop + (why.offsetHeight - innerHeight) * (k + 0.5) / n })));
+      const onScroll = () => {
+        if (!wide.matches) return;
+        const r = why.getBoundingClientRect();
+        const isPinned = r.top <= 1 && r.bottom >= innerHeight - 1;
+        if (isPinned && pinned) v = Math.min(Math.max(v + ((scrollY - lastY) / span()) * n, 0), n - 0.0001);
+        else v = fromScroll();
+        pinned = isPinned; lastY = scrollY; lastInput = performance.now();
+        render();
+      };
+      const loop = (now: number) => {
+        const dt = now - last; last = now;
+        if (wide.matches && pinned && now - lastInput > IDLE && !document.hidden) {
+          v += dt / STEP; if (v >= n) v -= n;
+          render();
+        }
+        requestAnimationFrame(loop);
+      };
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll(); lastInput = -1e9; requestAnimationFrame(loop);
+      items.forEach((el, k) => el.addEventListener('click', () => { v = k; lastInput = performance.now() - IDLE + 600; render(); }));
     }
 
     // Courts: tabs switch the model.
@@ -366,6 +380,15 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   .lede { font-size: clamp(18px, 1.5vw, 22px); max-width: 34ch; margin-top: 28px; }
   .hero-cta { display: flex; margin-top: 32px; }
   .hero-cta .cell { color: var(--cream); }
+  .js .intro > * { opacity: 0; transform: translateY(46px); animation: rise 1.2s cubic-bezier(.16,1,.3,1) forwards; }
+  .js .intro > :nth-child(1) { animation-delay: .15s; }
+  .js .intro > :nth-child(2) { animation-delay: .25s; }
+  .js .intro > :nth-child(3) { animation-delay: .4s; }
+  .js .intro > :nth-child(4) { animation-delay: .5s; }
+  .hero > picture img { animation: settle 2.4s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @keyframes settle { from { transform: scale(1.08); } to { transform: none; } }
+  [data-reveal="img"] { overflow: hidden; }
   .hero-foot { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: var(--pad); display: flex; justify-content: space-between; border-top: 1px solid rgba(252,246,236,.45); padding-top: 12px; }
 
   /* 2. Statement */
@@ -401,6 +424,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   .why-list li.on { color: var(--ink); }
   .why-list li i { position: absolute; left: 0; bottom: -1px; height: 1px; width: 0; background: var(--ink); }
   .why-list li.on i { width: calc(var(--p, 0) * 100%); }
+  .why-list li:hover { color: var(--ink); }
 
   /* 5. Projects */
   .projects { padding: clamp(96px, 12vw, 180px) 0 0; }
@@ -435,7 +459,14 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 
   /* Spec table: label left, value right, thin rules (courts, process) */
   .spec { border-bottom: 1px solid var(--ink); }
-  .spec > div { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; border-top: 1px solid var(--ink); padding: 14px 0 18px; }
+  .spec > div { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; border-top: 1px solid var(--ink); padding: 14px 0 18px; }
+  .spec > div::before, details::before { content: ''; position: absolute; inset: 0 -14px; background: rgba(242,118,73,.1); opacity: 0; transform: scaleY(.6); transition: opacity .35s, transform .45s cubic-bezier(.16,1,.3,1); z-index: -1; pointer-events: none; }
+  .spec > div:hover::before, details:hover::before { opacity: 1; transform: none; }
+  .spec > div > *, summary { position: relative; transition: transform .45s cubic-bezier(.16,1,.3,1); }
+  .spec > div:hover > dd { transform: translateX(6px); }
+  .spec { isolation: isolate; }
+  .faq-list { isolation: isolate; }
+  details { position: relative; }
   .spec dt { font-size: 17px; }
   .spec dd { font-size: 17px; }
   .steps { margin: 0 var(--pad); }
