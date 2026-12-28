@@ -143,6 +143,8 @@ const nav = [
       html { background: var(--cream); color: var(--ink); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
       html.lenis, html.lenis body { height: auto; }
       .lenis.lenis-stopped { overflow: hidden; }
+      /* Phones scroll up and down only, never sideways. */
+      @media (max-width: 860px) { html, body { overflow-x: clip; overscroll-behavior-x: none; } body { touch-action: pan-y pinch-zoom; } }
       a { color: inherit; text-decoration: none; }
       img { display: block; max-width: 100%; height: auto; }
       button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
@@ -198,7 +200,7 @@ const nav = [
       .foot-row a { border-bottom: 1px solid var(--line); }
       .draft { margin-top: 12px; }
       .news { display: flex; border-bottom: 1px solid var(--ink); }
-      .news input { flex: 1; font: inherit; font-size: 16px; border: 0; background: none; padding: 8px 0; outline: none; color: var(--ink); }
+      .news input { flex: 1; min-width: 0; font: inherit; font-size: 16px; border: 0; background: none; padding: 8px 0; outline: none; color: var(--ink); }
       .news button { font-stretch: 75%; font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
       .mark { font-weight: 800; font-stretch: 62%; font-size: 25.5vw; line-height: .78; letter-spacing: -.02em; margin-top: 64px; text-align: center; }
 
