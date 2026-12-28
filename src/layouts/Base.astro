@@ -77,7 +77,7 @@ const nav = [
           <p class="draft">Preview for review. Not live.</p>
         </div>
       </div>
-      <p class="mark" aria-hidden="true" data-mark>PADEL4YU{[[17, 30], [51, 72], [80, 34]].map(([x, y], i) => (<><span class="ball-shadow" style={`left:${x}%;top:${y}%`}></span><span class="ball" data-ball style={`left:${x}%;top:${y}%`}><svg viewBox="0 0 100 100"><defs><radialGradient id={`ball-g${i}`} cx="36%" cy="32%" r="75%"><stop offset="0" stop-color="#F6FB9A" /><stop offset=".5" stop-color="#DDEB3C" /><stop offset="1" stop-color="#8FA218" /></radialGradient></defs><circle cx="50" cy="50" r="50" fill={`url(#ball-g${i})`} /><path d={['M10 24C40 38 40 62 10 76M90 24C60 38 60 62 90 76', 'M24 10C38 40 62 40 76 10M24 90C38 60 62 60 76 90', 'M14 18C44 30 30 60 18 84M86 16C70 40 56 70 82 86'][i]} fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity=".9" /></svg></span></>))}</p>
+      <p class="mark" aria-hidden="true" data-mark>PADEL4YU{[[17, 30], [51, 72], [80, 34]].map(([x, y], i) => (<><span class="ball-shadow" style={`left:${x}%;top:${y}%`}></span><span class="ball" data-ball style={`left:${x}%;top:${y}%`}><img src={`${import.meta.env.BASE_URL.replace(/\/?$/, '/')}img/ball-${i === 1 ? 2 : 1}.webp`} alt="" width="160" height="160" decoding="async" style={`transform:rotate(${[-18, 24, 8][i]}deg)`} /></span></>))}</p>
     </footer>
 
     <script>
@@ -255,7 +255,7 @@ const nav = [
       /* Last move of the page, seen from above: three padel balls fall past the camera and settle on the mark. */
       .ball, .ball-shadow { position: absolute; width: var(--bs, 6vw); height: var(--bs, 6vw); margin: calc(var(--bs, 6vw) * -.5) 0 0 calc(var(--bs, 6vw) * -.5); pointer-events: none; }
       .ball { will-change: transform; z-index: 1; }
-      .ball svg { display: block; width: 100%; height: 100%; }
+      .ball img { display: block; width: 100%; height: 100%; }
       .ball-shadow { border-radius: 50%; background: radial-gradient(closest-side, rgba(11,11,11,.6), rgba(11,11,11,.25) 70%, rgba(11,11,11,0)); transform: translate(calc(var(--bs, 6vw) * .08), calc(var(--bs, 6vw) * .06)); filter: blur(2px); }
       .ball-wait .ball { visibility: hidden; } .ball-wait .ball-shadow { opacity: 0; }
 
