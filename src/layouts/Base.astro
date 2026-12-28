@@ -1,7 +1,15 @@
 ---
+import '@fontsource-variable/archivo/wdth.css';
 interface Props { title: string; description: string; lang?: string }
 const { title, description, lang = 'en' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const nav = [
+  ['Courts', '#courts'],
+  ['Process', '#process'],
+  ['Projects', '#projects'],
+  ['About', '#about'],
+  ['FAQ', '#faq'],
+];
 ---
 <!doctype html>
 <html lang={lang}>
@@ -10,38 +18,112 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#FCF6EC" />
     <!-- Preview build: keep it out of search until launch. -->
     <meta name="robots" content="noindex, nofollow" />
-    <link rel="icon" href={`${base}/favicon.svg`} />
+    <link rel="icon" href={`${base}/favicon.png`} />
   </head>
   <body>
-    <header class="top">
-      <a class="brand" href={`${base}/`}>PADEL4YU</a>
-      <span class="partner">Official Greenset partner <small>(wording to confirm)</small></span>
-      <nav>
-        <a href="#projects">Projects</a>
-        <a href="#courts">Courts</a>
-        <a href="#process">How we work</a>
-        <a class="cta" href="#contact">Tell us about your project</a>
+    <header class="top" data-top>
+      <nav class="cells" aria-label="Main">
+        <a class="cell brand" href={`${base}/`}>Padel4yu</a>
+        {nav.map(([label, href]) => <a class="cell hide-m" href={href}>{label}</a>)}
+        <span class="cell hide-m lang" title="Croatian, Serbian and Slovenian follow">EN</span>
+        <button class="cell show-m" type="button" data-menu aria-expanded="false">Menu</button>
       </nav>
+      <a class="cell cta" href="#contact">Start a project</a>
     </header>
+    <div class="panel" data-panel hidden>
+      {nav.map(([label, href]) => <a href={href}>{label}</a>)}
+      <a href="#contact">Start a project</a>
+    </div>
+
     <slot />
+
     <footer class="foot">
-      <p>Padel4yu × Greenset. Draft for review, not live.</p>
+      <div class="foot-row">
+        <div>
+          <p class="label">Newsletter</p>
+          <form class="news" onsubmit="event.preventDefault(); this.querySelector('button').textContent = 'Preview: connected at launch';">
+            <input type="email" name="email" placeholder="Your email" aria-label="Your email" required />
+            <button type="submit">Subscribe</button>
+          </form>
+        </div>
+        <div>
+          <p class="label">Contact</p>
+          <p><a href="tel:+46723997586">+46 (0) 72 399 75 86</a><br /><a href="mailto:info@padel4yu.com">info@padel4yu.com</a></p>
+        </div>
+        <div>
+          <p class="label">Padel4yu</p>
+          <p>Greenset padel courts for the Adriatic and the Balkans.<br /><a href="#">Privacy policy</a> · <a href="#">Cookie policy</a></p>
+          <p class="draft">Preview for review. Not live.</p>
+        </div>
+      </div>
+      <p class="mark" aria-hidden="true">PADEL4YU</p>
     </footer>
+
+    <script>
+      const btn = document.querySelector<HTMLButtonElement>('[data-menu]');
+      const panel = document.querySelector<HTMLElement>('[data-panel]');
+      btn?.addEventListener('click', () => {
+        const open = panel!.hidden;
+        panel!.hidden = !open;
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? 'Close' : 'Menu';
+      });
+      panel?.addEventListener('click', (e) => { if ((e.target as HTMLElement).tagName === 'A') btn?.click(); });
+      const top = document.querySelector<HTMLElement>('[data-top]');
+      const onScroll = () => top?.classList.toggle('solid', scrollY > innerHeight * 0.8);
+      addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    </script>
+
     <style is:global>
-      :root { --ink:#0b0d10; --paper:#f4f2ee; --muted:#8a8f98; --accent:#ff5a1f; --line:rgba(255,255,255,.14); }
-      * { box-sizing: border-box; margin: 0; }
-      html { background: var(--ink); color: var(--paper); font: 400 17px/1.55 "Inter", system-ui, -apple-system, Segoe UI, sans-serif; }
+      :root {
+        --cream: #FCF6EC; --ink: #27221A; --soft: rgba(39,34,26,.55); --line: rgba(39,34,26,.2);
+        --orange: #F27649; --pad: clamp(16px, 2.2vw, 32px);
+        --sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { background: var(--cream); color: var(--ink); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
       a { color: inherit; text-decoration: none; }
       img { display: block; max-width: 100%; height: auto; }
-      .top { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; align-items: center; gap: 24px; padding: 22px 48px; backdrop-filter: blur(14px); background: rgba(11,13,16,.55); border-bottom: 1px solid var(--line); }
+      button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+      .label { font-stretch: 75%; font-weight: 500; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; }
+
+      /* Boxed navigation: text only, thin lines, no icons. */
+      .top { position: fixed; z-index: 20; inset: var(--pad) var(--pad) auto var(--pad); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+      .top > * { pointer-events: auto; }
+      .cells { display: flex; }
+      .cell { display: flex; align-items: center; height: 42px; padding: 0 16px; border: 1px solid currentColor; margin-left: -1px; font-stretch: 75%; font-weight: 500; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--cream); background: rgba(39,34,26,.08); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background .2s, color .2s; }
+      .cell:first-child { margin-left: 0; }
+      a.cell:hover { background: var(--cream); color: var(--ink); }
       .brand { font-weight: 700; letter-spacing: .14em; }
-      .partner { color: var(--muted); font-size: 13px; }
-      .top nav { margin-left: auto; display: flex; gap: 28px; font-size: 14px; align-items: center; }
-      .cta { background: var(--accent); color: #fff; padding: 10px 18px; border-radius: 999px; }
-      .foot { padding: 48px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
-      @media (max-width: 800px) { .top { padding: 16px 20px; } .top nav a:not(.cta), .partner { display: none; } }
+      .lang { opacity: .8; }
+      .cta { background: var(--orange); border-color: var(--orange); color: #fff; }
+      .cta:hover { background: var(--ink) !important; border-color: var(--ink); color: var(--cream) !important; }
+      .top.solid .cell:not(.cta) { color: var(--ink); background: rgba(252,246,236,.85); }
+      .show-m { display: none; }
+      .panel { position: fixed; z-index: 19; inset: 0; background: var(--cream); padding: 110px var(--pad) var(--pad); display: flex; flex-direction: column; }
+      .panel[hidden] { display: none; }
+      .panel a { font-size: 44px; font-weight: 500; letter-spacing: -.03em; line-height: 1.15; border-bottom: 1px solid var(--line); padding: 12px 0; }
+
+      .foot { padding: 80px var(--pad) var(--pad); border-top: 1px solid var(--line); overflow: hidden; }
+      .foot-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; color: var(--soft); font-size: 14px; }
+      .foot-row .label { color: var(--ink); margin-bottom: 12px; }
+      .foot-row a { border-bottom: 1px solid var(--line); }
+      .draft { margin-top: 12px; }
+      .news { display: flex; border-bottom: 1px solid var(--ink); }
+      .news input { flex: 1; font: inherit; font-size: 16px; border: 0; background: none; padding: 8px 0; outline: none; color: var(--ink); }
+      .news button { font-stretch: 75%; font-weight: 600; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+      .mark { font-weight: 800; font-stretch: 62%; font-size: 25.5vw; line-height: .78; letter-spacing: -.02em; margin-top: 64px; text-align: center; }
+
+      @media (max-width: 860px) {
+        .hide-m { display: none; }
+        .show-m { display: flex; }
+        .top.menu-open .cell { color: var(--ink); }
+        .foot-row { grid-template-columns: 1fr; }
+              }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
     </style>
   </body>
 </html>
