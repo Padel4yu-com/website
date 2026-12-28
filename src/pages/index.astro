@@ -174,7 +174,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       <div class="logos">
         <div class="logo-track">
           {[0, 1].map((copy) => partners.map((l) => (
-            <span class={`logo-box${copy ? ' dup' : ''}`} aria-hidden={copy ? 'true' : undefined}>
+            <span class={`logo-box${copy ? ' dup' : ''}`} aria-hidden={copy ? 'true' : undefined} style={`--lw:${Math.round(Math.min(140, Math.sqrt(2600 * l.src.width / l.src.height), 36 * l.src.width / l.src.height))}px`}>
               <img src={l.src.src} alt={copy ? '' : l.name} width={l.src.width} height={l.src.height} loading="lazy" decoding="async" />
             </span>
           )))}
@@ -424,11 +424,17 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       fit(); document.fonts.ready.then(fit); addEventListener('resize', fit);
     }
 
+    // Things that move on their own only run while they are on screen.
+    const watch = (el: Element | null, on: () => void, off: () => void) => { if (el) new IntersectionObserver(([e]) => (e.isIntersecting ? on() : off())).observe(el); };
+    const logos = document.querySelector('.logos');
+    watch(logos, () => logos!.classList.add('run'), () => logos!.classList.remove('run'));
+
     const film = document.querySelector<HTMLVideoElement>('[data-hero-film]');
     const saveData = (navigator as any).connection?.saveData;
     if (film && !matchMedia('(prefers-reduced-motion: reduce)').matches && !saveData) {
       const start = () => { film.preload = 'auto'; film.load(); film.addEventListener('playing', () => film.classList.add('on'), { once: true }); film.play().catch(() => {}); };
       if (document.readyState === 'complete') setTimeout(start, 300); else addEventListener('load', () => setTimeout(start, 300), { once: true });
+      watch(film.closest('.hero'), () => { if (film.preload === 'auto') film.play().catch(() => {}); }, () => film.pause());
     }
 
     // Nudge: shows once you have scrolled a bit, goes away when the guide is reached or after a tap.
@@ -478,7 +484,11 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       let cur = 0, seen = false, timer = 0;
       const go = (i: number) => { cur = (i + n) % n; show(cur); box.style.setProperty('--qrun', 'none'); void box.offsetWidth; box.style.removeProperty('--qrun'); };
       const restart = () => { clearInterval(timer); if (phone.matches && seen) timer = window.setInterval(() => go(cur + 1), EVERY); };
-      new IntersectionObserver(([e]) => { seen = e.isIntersecting; restart(); }, { threshold: 0.35 }).observe(box);
+      new IntersectionObserver(([e]) => {
+        seen = e.isIntersecting; box.classList.toggle('live', seen);
+        if (seen) { box.style.setProperty('--qrun', 'none'); void box.offsetWidth; box.style.removeProperty('--qrun'); } // the bar starts over with the timer
+        restart();
+      }, { threshold: 0.35 }).observe(box);
       phone.addEventListener('change', restart);
       box.querySelectorAll<HTMLElement>('[data-q]').forEach((el, k) => el.addEventListener('click', () => { go(k); restart(); }));
 
@@ -636,7 +646,8 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   .about { padding: clamp(96px, 12vw, 180px) var(--pad) 0; display: grid; grid-template-columns: 1fr 3fr; gap: 24px; }
   .team { grid-column: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--pad); margin-top: 64px; }
   .member-img { aspect-ratio: 4 / 5; overflow: hidden; margin-bottom: 16px; }
-  .member h3 { font-size: 22px; font-weight: 500; letter-spacing: -.03em; }
+  .member h3 { font-size: 22px; font-weight: 500; letter-spacing: -.03em; line-height: 1.05; }
+  .member .label { line-height: 1.35; margin-top: 6px; }
 
   /* 7b. FAQ */
   .faq-list { margin: 0 var(--pad); border-bottom: 1px solid var(--ink); }
@@ -713,7 +724,8 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   /* Nudge to the guide: centred, level with the bottom dock (just above it on phones). */
   .nudge { position: fixed; z-index: 26; left: 50%; bottom: 18px; display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 18px; font-size: 15px; font-weight: 500; color: var(--ink); background: rgba(247,247,244,.92); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); white-space: nowrap; transform: translate(-50%, 160%); opacity: 0; pointer-events: none; transition: transform .7s cubic-bezier(.16,1,.3,1), opacity .4s, background .25s, color .25s, border-color .25s; }
   .nudge.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-  .nudge svg { width: 14px; height: 14px; animation: nudgeDown 1.6s cubic-bezier(.45,0,.55,1) infinite; }
+  .nudge svg { width: 14px; height: 14px; }
+  .nudge.on svg { animation: nudgeDown 1.6s cubic-bezier(.45,0,.55,1) infinite; }
   @keyframes nudgeDown { 50% { transform: translateY(3px); } }
   @media (hover: hover) { .nudge:hover { background: var(--ink); color: var(--cream); border-color: var(--ink); } }
   @media (max-width: 860px) { .nudge { bottom: 70px; font-size: 14px; } }
@@ -762,9 +774,12 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     .partners { padding-left: 0; padding-right: 0; }
     .partners .label { padding: 0 var(--pad); }
     .logos { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-    .logo-track { display: flex; width: max-content; gap: 0; animation: marquee 28s linear infinite; }
-    .logo-box, .logo-box.dup { display: flex; width: 150px; padding: 0 22px; flex: none; }
-    .logo-box img { max-height: 30px; }
+    .logo-track { display: flex; width: max-content; gap: 0; animation: marquee 28s linear infinite paused; }
+    .logos.run .logo-track { animation-play-state: running; }
+    /* each logo sized by its own shape to a similar visual weight, with one equal gap between all of them */
+    .logo-box, .logo-box.dup { display: flex; width: auto; height: 56px; padding: 0 22px; flex: none; }
+    .logo-box img { width: var(--lw); max-width: none; max-height: none; height: auto; }
+    .people:not(.live) .q-thumb.on::after { animation-play-state: paused; }
     .q-thumb.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--ink); transform-origin: left; animation: qfill 6.5s linear forwards; animation: var(--qrun, qfill 6.5s linear forwards); }
     .team { grid-column: auto; grid-template-columns: 1fr 1fr; }
     .guide-img { aspect-ratio: 4 / 3; }
