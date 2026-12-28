@@ -367,24 +367,27 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       courts.querySelectorAll('[data-model]').forEach((el, n) => el.classList.toggle('on', n === k));
     }));
 
-    // FAQ: answers slide open and closed instead of snapping.
-    document.querySelectorAll<HTMLDetailsElement>('.faq details').forEach((d) => {
-      const sum = d.querySelector('summary')!, body = d.querySelector<HTMLElement>('p')!;
-      sum.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.open = !d.open; return; }
-        const opening = !d.open;
-        if (opening) d.open = true;
-        const h = body.scrollHeight;
-        d.classList.toggle('opening', opening);
-        body.getAnimations().forEach((a) => a.cancel());
-        const anim = body.animate(
-          opening ? [{ height: '0px', opacity: 0, transform: 'translateY(-8px)' }, { height: h + 'px', opacity: 1, transform: 'none' }]
-                  : [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
-          { duration: opening ? 700 : 420, easing: 'cubic-bezier(.16,1,.3,1)' });
-        anim.onfinish = () => { if (!opening) d.open = false; d.classList.remove('opening'); };
-      });
-    });
+    // FAQ: answers slide open and closed instead of snapping; only one is open at a time.
+    const faqs = [...document.querySelectorAll<HTMLDetailsElement>('.faq details')];
+    const setOpen = (d: HTMLDetailsElement, opening: boolean) => {
+      const body = d.querySelector<HTMLElement>('p')!;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.open = opening; return; }
+      if (opening) d.open = true;
+      const h = body.scrollHeight;
+      d.classList.toggle('opening', opening);
+      body.getAnimations().forEach((x) => x.cancel());
+      const anim = body.animate(
+        opening ? [{ height: '0px', opacity: 0, transform: 'translateY(-8px)' }, { height: h + 'px', opacity: 1, transform: 'none' }]
+                : [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
+        { duration: opening ? 700 : 420, easing: 'cubic-bezier(.16,1,.3,1)' });
+      anim.onfinish = () => { if (!opening) d.open = false; d.classList.remove('opening'); };
+    };
+    faqs.forEach((d) => d.querySelector('summary')!.addEventListener('click', (e) => {
+      e.preventDefault();
+      const opening = !d.open;
+      if (opening) faqs.forEach((o) => { if (o !== d && o.open) setOpen(o, false); });
+      setOpen(d, opening);
+    }));
 
     // "Your project": the black fill slides to the chosen option.
     document.querySelectorAll<HTMLElement>('.choose-row').forEach((fs) => {
