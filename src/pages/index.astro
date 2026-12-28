@@ -164,7 +164,13 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     <section class="partners">
       <p class="label">Partners and clients</p>
       <div class="logos">
-        {partners.map((l) => <img src={l.src.src} alt={l.name} width={l.src.width} height={l.src.height} loading="lazy" decoding="async" />)}
+        <div class="logo-track">
+          {[0, 1].map((copy) => partners.map((l) => (
+            <span class={`logo-box${copy ? ' dup' : ''}`} aria-hidden={copy ? 'true' : undefined}>
+              <img src={l.src.src} alt={copy ? '' : l.name} width={l.src.width} height={l.src.height} loading="lazy" decoding="async" />
+            </span>
+          )))}
+        </div>
       </div>
     </section>
 
@@ -241,6 +247,9 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
             <figcaption class="label"><span>{q.name}</span><span>{q.role}</span></figcaption>
           </figure>
         ))}
+      </div>
+      <div class="q-cursor" aria-hidden="true">
+        <svg viewBox="0 0 96 96"><defs><mask id="q-cut"><rect width="96" height="96" fill="#fff" /><text x="48" y="49" text-anchor="middle" dominant-baseline="middle" fill="#000">Next</text></mask></defs><circle cx="48" cy="48" r="48" fill="currentColor" mask="url(#q-cut)" /></svg>
       </div>
     </section>
 
@@ -356,7 +365,36 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
         box.querySelectorAll('[data-qpanel]').forEach((el, k) => el.classList.toggle('on', k === i));
         box.querySelector('[data-qnum]')!.textContent = String(i + 1).padStart(2, '0');
       };
-      box.querySelectorAll<HTMLElement>('[data-q]').forEach((el, k) => el.addEventListener('click', () => show(k)));
+      // On phones the quotes move on by themselves every few seconds while you look at them;
+      // tapping a person picks them and the timer starts again from there.
+      const phone = matchMedia('(max-width: 860px)');
+      const n = box.querySelectorAll('[data-q]').length, EVERY = 6500;
+      let cur = 0, seen = false, timer = 0;
+      const go = (i: number) => { cur = (i + n) % n; show(cur); box.style.setProperty('--qrun', 'none'); void box.offsetWidth; box.style.removeProperty('--qrun'); };
+      const restart = () => { clearInterval(timer); if (phone.matches && seen) timer = window.setInterval(() => go(cur + 1), EVERY); };
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; restart(); }, { threshold: 0.35 }).observe(box);
+      phone.addEventListener('change', restart);
+      box.querySelectorAll<HTMLElement>('[data-q]').forEach((el, k) => el.addEventListener('click', () => { go(k); restart(); }));
+
+      // On desktop the pointer becomes a round "Next" over the quotes; a click anywhere moves to the next person.
+      const fine = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 861px)');
+      const cur$ = box.querySelector<HTMLElement>('.q-cursor')!;
+      let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+      const follow = () => { x += (tx - x) * 0.28; y += (ty - y) * 0.28; cur$.style.transform = `translate3d(${x}px, ${y}px, 0)`; raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(follow) : 0; };
+      box.addEventListener('pointermove', (e) => {
+        if (!fine.matches) return;
+        const onThumb = !!(e.target as Element).closest('[data-q]');
+        tx = e.clientX; ty = e.clientY;
+        if (!box.classList.contains('q-next')) { x = tx; y = ty; }
+        box.classList.toggle('q-next', !onThumb);
+        if (!raf) raf = requestAnimationFrame(follow);
+      });
+      box.addEventListener('pointerleave', () => box.classList.remove('q-next'));
+      box.addEventListener('click', (e) => {
+        if (!fine.matches || (e.target as Element).closest('[data-q]')) return;
+        go(cur + 1);
+        cur$.classList.remove('tap'); void cur$.offsetWidth; cur$.classList.add('tap');
+      });
     }
   </script>
 </Base>
@@ -440,8 +478,10 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 
   /* 5b. Partners */
   .partners { padding: 72px var(--pad); display: grid; grid-template-columns: 1fr 3fr; gap: 24px; align-items: center; border-bottom: 1px solid var(--line); }
-  .logos { display: flex; flex-wrap: wrap; gap: 28px 56px; align-items: center; }
-  .logos img { height: 34px; width: auto; filter: brightness(0); opacity: .7; }
+  .logo-track { display: grid; grid-template-columns: repeat(6, 1fr); align-items: center; gap: 0 40px; }
+  .logo-box { display: flex; align-items: center; justify-content: center; height: 56px; }
+  .logo-box img { max-height: 36px; max-width: 100%; width: auto; height: auto; object-fit: contain; filter: brightness(0); opacity: .72; }
+  .logo-box.dup { display: none; }
 
   /* 6. Courts */
   .courts, .process, .faq { padding: clamp(96px, 12vw, 180px) 0 0; }
@@ -460,13 +500,11 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   /* Spec table: label left, value right, thin rules (courts, process) */
   .spec { border-bottom: 1px solid var(--ink); }
   .spec > div { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; border-top: 1px solid var(--ink); padding: 14px 0 18px; }
-  .spec > div::before, details::before { content: ''; position: absolute; inset: 0 -14px; background: rgba(242,118,73,.1); opacity: 0; transform: scaleY(.6); transition: opacity .35s, transform .45s cubic-bezier(.16,1,.3,1); z-index: -1; pointer-events: none; }
-  .spec > div:hover::before, details:hover::before { opacity: 1; transform: none; }
-  .spec > div > *, summary { position: relative; transition: transform .45s cubic-bezier(.16,1,.3,1); }
-  .spec > div:hover > dd { transform: translateX(6px); }
-  .spec { isolation: isolate; }
-  .faq-list { isolation: isolate; }
-  details { position: relative; }
+  /* Court specs only: a darker cream sweeps in from the left and fills the row exactly. */
+  .model .spec { isolation: isolate; }
+  .model .spec > div { padding-left: 14px; padding-right: 14px; }
+  .model .spec > div::before { content: ''; position: absolute; inset: 0; z-index: -1; background: #EFE3CF; transform: scaleX(0); transform-origin: right center; transition: transform .16s cubic-bezier(.4,0,.2,1); pointer-events: none; }
+  @media (hover: hover) { .model .spec > div:hover::before { transform: scaleX(1); transform-origin: left center; transition-duration: .11s; } }
   .spec dt { font-size: 17px; }
   .spec dd { font-size: 17px; }
   .steps { margin: 0 var(--pad); }
@@ -503,6 +541,19 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   .q-thumb { display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 11px; color: var(--soft); opacity: .45; transition: opacity .3s; }
   .q-thumb :global(picture) { width: 48px; height: 60px; overflow: hidden; }
   .q-thumb.on, .q-thumb:hover { opacity: 1; }
+  .q-thumb { position: relative; }
+  .q-cursor { display: none; }
+  @media (hover: hover) and (pointer: fine) and (min-width: 861px) {
+    .people.q-next, .people.q-next * { cursor: none; }
+    .q-cursor { display: block; position: fixed; left: 0; top: 0; z-index: 60; width: 96px; height: 96px; margin: -48px 0 0 -48px; color: var(--ink); pointer-events: none; }
+    .q-cursor svg { display: block; width: 100%; height: 100%; transform: scale(0); opacity: 0; transition: transform .35s cubic-bezier(.16,1,.3,1), opacity .2s; }
+    .q-cursor text { font: 600 17px/1 inherit; font-family: inherit; letter-spacing: .01em; }
+    .people.q-next .q-cursor svg { transform: scale(1); opacity: 1; }
+    .q-cursor.tap svg { animation: qtap .35s cubic-bezier(.16,1,.3,1); }
+    @keyframes qtap { 40% { transform: scale(.86); } }
+  }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @keyframes qfill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   .q-count { margin-top: auto; font-size: 11px; }
   .q-stage { position: relative; padding: var(--pad); }
   .q { position: absolute; inset: 80px var(--pad) var(--pad) var(--pad); display: grid; grid-template-columns: 1.6fr 1fr; grid-template-rows: 1fr auto; column-gap: 8vw; opacity: 0; visibility: hidden; transition: opacity .5s, visibility .5s; }
@@ -547,6 +598,13 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     .why-list { display: none; }
     .proj-grid { grid-template-columns: 1fr; }
     .partners, .about, .guide, .model-top { grid-template-columns: 1fr; }
+    .partners { padding-left: 0; padding-right: 0; }
+    .partners .label { padding: 0 var(--pad); }
+    .logos { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+    .logo-track { display: flex; width: max-content; gap: 0; animation: marquee 28s linear infinite; }
+    .logo-box, .logo-box.dup { display: flex; width: 150px; padding: 0 22px; flex: none; }
+    .logo-box img { max-height: 30px; }
+    .q-thumb.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--ink); transform-origin: left; animation: qfill 6.5s linear forwards; animation: var(--qrun, qfill 6.5s linear forwards); }
     .team { grid-column: auto; grid-template-columns: 1fr 1fr; }
     .guide-img { aspect-ratio: 4 / 3; }
     .spec > div { grid-template-columns: 1fr; gap: 4px; }
