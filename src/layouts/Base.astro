@@ -114,6 +114,7 @@ const nav = [
 
       // Reveal on scroll: photos open upwards and settle, headings rise in.
       const reveal = document.querySelectorAll<HTMLElement>('[data-reveal]');
+      document.documentElement.classList.add('rv');   // hide only once this script runs, so a failed script never hides the photos
       if (still || !('IntersectionObserver' in window)) reveal.forEach((el) => el.classList.add('in'));
       else {
         const rio = new IntersectionObserver((es) => es.forEach((e) => {
@@ -186,11 +187,11 @@ const nav = [
               }
       /* Reveal on scroll */
       /* The clip sits on the photo, not on the observed wrapper, so the observer always sees it. */
-      .js [data-reveal="img"] img { clip-path: inset(100% 0 0 0); transform: scale(1.18); }
-      .js [data-reveal="img"].in img { clip-path: inset(0 0 0 0); transform: scale(1); transition: clip-path 1.2s cubic-bezier(.77,0,.18,1), transform 1.8s cubic-bezier(.16,1,.3,1); }
-      .js [data-reveal="up"] { opacity: 0; transform: translateY(40px); }
-      .js [data-reveal="up"].in { opacity: 1; transform: none; transition: opacity .9s ease, transform 1.1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0s); }
-      @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .js [data-reveal], .js [data-reveal] img { clip-path: none !important; opacity: 1 !important; transform: none !important; } }
+      .rv [data-reveal="img"] img { clip-path: inset(100% 0 0 0); transform: scale(1.18); }
+      .rv [data-reveal="img"].in img { clip-path: inset(0 0 0 0); transform: scale(1); transition: clip-path 1.2s cubic-bezier(.77,0,.18,1), transform 1.8s cubic-bezier(.16,1,.3,1); }
+      .rv [data-reveal="up"] { opacity: 0; transform: translateY(40px); }
+      .rv [data-reveal="up"].in { opacity: 1; transform: none; transition: opacity .9s ease, transform 1.1s cubic-bezier(.16,1,.3,1); transition-delay: var(--d, 0s); }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .rv [data-reveal], .rv [data-reveal] img { clip-path: none !important; opacity: 1 !important; transform: none !important; } }
     </style>
   </body>
 </html>
