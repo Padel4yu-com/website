@@ -433,7 +433,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   /* Headline in one line across the sea; the courts stay free below it. */
   .hero-head { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); top: 47%; transform: translateY(-50%); }
   .hero-text { position: absolute; z-index: 1; left: var(--pad); right: var(--pad); bottom: 96px; }
-  .hero h1 { font-size: clamp(52px, 14.6vw, 320px); font-weight: 500; letter-spacing: -.055em; line-height: .86; margin-top: 18px; margin-left: -.04em; white-space: nowrap; }
+  .hero h1 { font-size: clamp(52px, 14.4vw, 320px); font-weight: 500; letter-spacing: -.055em; line-height: .86; margin-top: 18px; margin-left: -.04em; white-space: nowrap; }
   :global(.js) .hero-text.intro > :nth-child(1) { animation-delay: .7s; }
   :global(.js) .hero-text.intro > :nth-child(2) { animation-delay: .82s; }
   .lede { font-size: clamp(18px, 1.5vw, 22px); max-width: 34ch; }
@@ -446,7 +446,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   :global(.js) .intro > :nth-child(4) { animation-delay: .5s; }
   .hero-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.6s ease; }
   .hero-film.on { opacity: 1; }
-  .hero h1 { word-spacing: .12em; }
+  .hero h1 { word-spacing: .1em; }
   .hero h1 .w { display: inline-block; white-space: nowrap; word-spacing: normal; }
   .hero h1 .ch { display: inline-block; overflow: hidden; padding: .16em .06em .22em; margin: -.16em -.06em -.22em; vertical-align: top; }
   .hero h1 .ch > span { display: inline-block; }
