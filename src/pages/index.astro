@@ -27,7 +27,7 @@ const segments = [
 
 const why = [
   { label: 'Quality', title: 'From dream to reality = quality', text: 'When you step onto a Greenset padel court, you step into a space made for play, passion and precision.', img: photo('padel-embassy', 2), alt: 'Padel Embassy, Zagreb: TECHNIC courts' },
-  { label: 'Partnership', title: 'Built with Greenset', text: 'Greenset combines its own technology with expert craftsmanship, and stays with every project beyond the court itself.', img: photo('padel-solta', 3), alt: 'Padel Šolta resort from above, with pool and courts' },
+  { label: 'Partnership', title: 'Built with Greenset', text: 'Greenset combines its own technology with expert craftsmanship, and stays with every project beyond the court itself.', img: photo('olympia-vodice', 1), alt: 'Olympia Padel, Vodice, from above' },
   { label: 'Local presence', title: 'Local, in your language', text: 'With love for the Adriatic and Mediterranean, its culture and languages, we support you all the way. References in Zagreb, Vodice, Biograd, Hvar, Novigrad, Split, Šolta and Zadar.', img: photo('padel-dubrovnik', 2), alt: 'Padel Dubrovnik from above, by the beach' },
   { label: 'Our technicians', title: 'Installed by our own team', text: 'Installation is planned and carried out by a professional, experienced team of technicians.', img: photo('padel-centar-crikvenica', 3), alt: 'Court frame detail with the Padel4yu logo' },
   { label: 'Our own clubs', title: 'We run clubs ourselves', text: 'With our own padel clubs in operation, we keep finding new ways to raise occupancy, income and player satisfaction, and pass them on.', img: photo('padelclub-dalmatia', 7), alt: 'Players and lounge at Padelclub Dalmatia' },
@@ -84,14 +84,14 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   <main>
     <!-- 1. Hero -->
     <section class="hero">
-      <Picture src={photo('padel-solta', 2)} formats={fmt} alt="Padel court and pool above the sea at Padel Šolta" widths={[800, 1400, 2000, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="cover" />
+      <Picture src={photo('olympia-vodice', 2)} formats={fmt} alt="Olympia Padel by the sea at Vodice" widths={[800, 1400, 2000, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="cover" />
       <div class="hero-text">
         <p class="label">Padel4yu × Greenset · Hotels, villas and clubs</p>
         <h1>We know padel.</h1>
         <p class="lede">In partnership with Greenset, we support you all the way, from the first idea to a court ready to play.</p>
         <div class="hero-cta"><a class="cell cta" href="#contact">Book a video call</a><a class="cell" href="#guide">Download the guide</a></div>
       </div>
-      <p class="label hero-foot"><span>Padel Šolta, Croatia</span><span>Scroll</span></p>
+      <p class="label hero-foot"><span>Olympia Padel, Vodice, Croatia</span><span>Scroll</span></p>
     </section>
 
     <!-- 2. Statement -->
