@@ -409,7 +409,7 @@ const faqSchema = {
       const anim = body.animate(
         opening ? [{ height: '0px', opacity: 0, transform: 'translateY(-8px)' }, { height: h + 'px', opacity: 1, transform: 'none' }]
                 : [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
-        { duration: opening ? 700 : 420, easing: 'var(--ease)' });
+        { duration: opening ? 700 : 420, easing: getComputedStyle(document.documentElement).getPropertyValue('--ease').trim() || 'ease' });
       anim.onfinish = () => { if (!opening) d.open = false; d.classList.remove('opening'); };
     };
     faqs.forEach((d) => d.querySelector('summary')!.addEventListener('click', (e) => {
