@@ -81,8 +81,13 @@ const quotes = [
   { name: 'Tomislav Margeta', role: 'Chairman, Croatian Padel Federation', img: person('margeta'), text: 'Quality courts, a professional team with experience and a passion for padel are what every country and federation needs, especially where this sport is just starting to grow.' },
 ];
 const pad = (n: number) => String(n + 1).padStart(2, '0');
+// FAQ for search: the same questions and answers as on the page, in this page's language only.
+const faqSchema = {
+  '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'en',
+  mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+};
 ---
-<Base title="We build your padel court | Padel4yu" description="Greenset padel courts for hotels, private villas and clubs across the Adriatic and the Balkans. Designed, delivered and installed by Padel4yu.">
+<Base schema={[faqSchema]} title="We build your padel court | Padel4yu" description="Greenset padel courts for hotels, private villas and clubs across the Adriatic and the Balkans. Designed, delivered and installed by Padel4yu.">
   <main>
     <!-- 1. Hero -->
     <section class="hero">

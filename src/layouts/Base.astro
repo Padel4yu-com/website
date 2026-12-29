@@ -1,16 +1,33 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
-import { Image, Picture } from 'astro:assets';
+import { Image, Picture, getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import ring from '../assets/brand/ring.png';
 import wordmark from '../assets/brand/wordmark.png';
-interface Props { title: string; description: string; lang?: string }
-const { title, description, lang = 'en' } = Astro.props;
+interface Props {
+  title: string; description: string; lang?: string;
+  image?: ImageMetadata; imageAlt?: string;                 // share picture (Open Graph / X); defaults to the newest build
+  alternates?: Partial<Record<'en' | 'hr' | 'sr' | 'sl', string>>; // this page in other languages (paths), for hreflang
+  schema?: object[];                                        // extra structured data for this page (e.g. FAQ)
+}
+const { title, description, lang = 'en', image, imageAlt, alternates, schema = [] } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 // Menu feature (wider than a phone): the newest build, shown next to the links.
 const latest = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order)[0];
 const latestPhotos = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*/1.jpg', { eager: true });
 const latestImg = Object.entries(latestPhotos).find(([p]) => p.includes(`/projects/${latest.data.photos}/`))![1].default;
+// Search and sharing: canonical address, language versions, share card, who we are.
+const abs = (path: string) => new URL(path, Astro.site).href;
+const canonical = abs(Astro.url.pathname);
+const langs = { [lang]: Astro.url.pathname, ...alternates };
+const share = await getImage({ src: image ?? latestImg, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const ogLocale = { en: 'en_GB', hr: 'hr_HR', sr: 'sr_RS', sl: 'sl_SI' }[lang];
+const org = {
+  '@context': 'https://schema.org', '@type': 'Organization', name: 'Padel4yu', url: abs(`${base}/`),
+  logo: abs(`${base}/favicon.png`), email: 'info@padel4yu.com', telephone: '+46723997586',
+  description: 'Greenset padel courts for the Adriatic and the Balkans: advice, delivery and installation.',
+  areaServed: ['Croatia', 'Serbia', 'Bosnia and Herzegovina', 'Kosovo', 'Montenegro', 'North Macedonia'],
+};
 const nav = [
   ['Courts', '#courts'],
   ['Process', '#process'],
@@ -30,6 +47,24 @@ const nav = [
     <!-- Preview build: keep it out of search until launch. -->
     <meta name="robots" content="noindex, nofollow" />
     <link rel="icon" href={`${base}/favicon.png`} />
+    <link rel="canonical" href={canonical} />
+    {Object.entries(langs).map(([l, path]) => <link rel="alternate" hreflang={l} href={abs(path!)} />)}
+    <link rel="alternate" hreflang="x-default" href={abs(langs.en ?? Astro.url.pathname)} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Padel4yu" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={abs(share.src)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt ?? `${latest.data.name}, ${latest.data.place}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={abs(share.src)} />
+    {[org, ...schema].map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
     <script is:inline>document.documentElement.classList.add('js')</script>
   </head>
   <body>
