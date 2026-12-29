@@ -7,6 +7,8 @@ export default defineConfig({
   site: process.env.SITE || 'http://localhost:4321',
   base: process.env.BASE || '/',
   trailingSlash: 'ignore',
+  // Resized photos are kept here between builds (GitHub caches the folder), so only new or changed photos are processed.
+  cacheDir: './.cache/astro',
   i18n: {
     // English first. Croatian, Serbian and Slovenian follow, each written for its market.
     locales: ['en', 'hr', 'sr', 'sl'],
