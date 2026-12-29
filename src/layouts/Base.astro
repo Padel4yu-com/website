@@ -182,6 +182,13 @@ const nav = [
         sheetBtn.querySelector('span')!.textContent = open ? 'Close' : 'Start a project';
       };
       sheetBtn.addEventListener('click', (e) => { e.preventDefault(); toggleSheet(); });
+      // Every other "Start a project" / contact link on the page opens the card too, instead of scrolling down to the form.
+      document.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href="#contact"]');
+        if (!a || a === sheetBtn || a.closest('[data-sheet]')) return;
+        e.preventDefault(); e.stopPropagation();
+        if (!sheet!.classList.contains('open')) toggleSheet();
+      }, true);
       sheet!.addEventListener('click', (e) => { if (e.target === sheet) toggleSheet(); });   // click beside the card closes it
       addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
@@ -351,6 +358,8 @@ const nav = [
       .sheet-card { position: absolute; left: var(--pad); right: var(--pad); bottom: 74px; max-height: calc(100svh - 160px); overflow: auto; overscroll-behavior: contain;
         background: var(--cream); box-shadow: 0 30px 80px rgba(11,11,11,.25); transform: translateY(calc(100% + 90px)); transition: transform .65s var(--ease); }
       .sheet.open .sheet-card { transform: none; transition-duration: 1s; }
+      /* The rising content is clipped inside the card, so it never makes the card scroll mid-animation (a scrollbar came and went, shifting the form). */
+      .sheet-card > * { overflow: clip; }
       /* Content follows the card with momentum: the left column a beat before the form, the form row by row. */
       .sheet .contact-l > *, .sheet .form > * { transform: translateY(32vh); transition: transform .65s var(--ease); }
       .sheet.open .contact-l > *, .sheet.open .form > * { transform: none; transition-duration: 1.2s; }
