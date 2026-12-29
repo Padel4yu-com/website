@@ -2,6 +2,7 @@
 import '@fontsource-variable/archivo/wdth.css';
 import { Image, Picture, getImage } from 'astro:assets';
 import { getCollection } from 'astro:content';
+import Contact from '../components/Contact.astro';
 import ring from '../assets/brand/ring.png';
 import wordmark from '../assets/brand/wordmark.png';
 interface Props {
@@ -99,11 +100,15 @@ const nav = [
       </nav>
     </div>
     <!-- After the first screen the menu moves to the bottom, under the thumb; the line shows how far down the page you are. -->
+    <!-- Start a project from the bottom menu: a card slides up from the bottom, the page stays behind it. -->
+    <div class="sheet" data-sheet hidden>
+      <div class="sheet-card" data-lenis-prevent role="dialog" aria-label="Start a project"><Contact sheet /></div>
+    </div>
     <div class="dock" data-dock>
       <a class="dock-home" href="#top" aria-label="Back to top"><Image src={ring} alt="" width={28} height={28} /></a>
       <div class="dock-r">
         <button class="pill" type="button" data-menu aria-expanded="false">Menu</button>
-        <a class="pill pill-cta" href="#contact"><i aria-hidden="true"></i>Start a project</a>
+        <a class="pill pill-cta" href="#contact" data-sheet-btn aria-expanded="false"><i aria-hidden="true"></i><span>Start a project</span></a>
       </div>
     </div>
     <div class="progress" aria-hidden="true"><i data-progress></i></div>
@@ -155,7 +160,33 @@ const nav = [
         document.documentElement.classList.toggle('menu-open', open);
         btns.forEach((b) => { b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Close' : 'Menu'; });
       };
-      btns.forEach((b) => b.addEventListener('click', toggle));
+      btns.forEach((b) => b.addEventListener('click', () => { if (sheet!.classList.contains('open')) toggleSheet(); toggle(); }));
+
+      // Start a project card: same motion as the menu (rises from the bottom, content follows), header stays still.
+      const sheet = document.querySelector<HTMLElement>('[data-sheet]');
+      const sheetBtn = document.querySelector<HTMLElement>('[data-sheet-btn]')!;
+      let sheetAfter = 0;
+      const toggleSheet = () => {
+        const open = !sheet!.classList.contains('open');
+        clearTimeout(sheetAfter);
+        if (open) {
+          if (panel!.classList.contains('open')) toggle();
+          sheet!.classList.remove('closing'); sheet!.hidden = false; sheet!.offsetHeight; sheet!.classList.add('open');
+          dispatchEvent(new Event('sheet-open'));
+        } else {
+          sheet!.classList.add('closing'); sheet!.classList.remove('open');
+          sheetAfter = window.setTimeout(() => { sheet!.hidden = true; sheet!.classList.remove('closing'); }, still ? 0 : 700);
+        }
+        document.documentElement.classList.toggle('sheet-open', open);
+        sheetBtn.setAttribute('aria-expanded', String(open));
+        sheetBtn.querySelector('span')!.textContent = open ? 'Close' : 'Start a project';
+      };
+      sheetBtn.addEventListener('click', (e) => { e.preventDefault(); toggleSheet(); });
+      sheet!.addEventListener('click', (e) => { if (e.target === sheet) toggleSheet(); });   // click beside the card closes it
+      addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (sheet!.classList.contains('open')) toggleSheet(); else if (panel!.classList.contains('open')) toggle();
+      });
       panel?.addEventListener('click', (e) => { if ((e.target as HTMLElement).tagName === 'A') toggle(); });
 
       // Header sits over the first photo; past it, the menu moves to the bottom dock.
@@ -313,6 +344,24 @@ const nav = [
       .show-m { display: none; }
       .panel { position: fixed; z-index: 19; inset: 0; background: var(--cream); padding: 110px var(--pad) var(--pad); display: flex; flex-direction: column; }
       .panel[hidden] { display: none; }
+      .sheet-open [data-nudge] { opacity: 0 !important; pointer-events: none !important; }
+      .sheet { position: fixed; z-index: 24; inset: 0; background: rgba(11,11,11,0); transition: background .65s var(--ease); }
+      .sheet[hidden] { display: none; }
+      .sheet.open { background: rgba(11,11,11,.38); transition-duration: 1s; }
+      .sheet-card { position: absolute; left: var(--pad); right: var(--pad); bottom: 74px; max-height: calc(100svh - 160px); overflow: auto; overscroll-behavior: contain;
+        background: var(--cream); box-shadow: 0 30px 80px rgba(11,11,11,.25); transform: translateY(calc(100% + 90px)); transition: transform .65s var(--ease); }
+      .sheet.open .sheet-card { transform: none; transition-duration: 1s; }
+      /* Content follows the card with momentum: the left column a beat before the form, the form row by row. */
+      .sheet .contact-l > *, .sheet .form > * { transform: translateY(32vh); transition: transform .65s var(--ease); }
+      .sheet.open .contact-l > *, .sheet.open .form > * { transform: none; transition-duration: 1.2s; }
+      .sheet.open .contact-l > * { transition-delay: calc(.05s + var(--k, 0) * .04s); }
+      .sheet.open .form > * { transition-delay: calc(.15s + var(--k, 0) * .045s); }
+      .sheet :is(.contact-l, .form) > :nth-child(2) { --k: 1; } .sheet :is(.contact-l, .form) > :nth-child(3) { --k: 2; }
+      .sheet :is(.contact-l, .form) > :nth-child(4) { --k: 3; } .sheet :is(.contact-l, .form) > :nth-child(5) { --k: 4; }
+      .sheet :is(.contact-l, .form) > :nth-child(6) { --k: 5; } .sheet :is(.contact-l, .form) > :nth-child(7) { --k: 6; }
+      .sheet.closing .contact-l > *, .sheet.closing .form > * { transform: none; transition: none; }
+      .pill-cta[aria-expanded="true"] { background-size: 100% 100%; color: var(--cream); border-color: var(--ink); }
+      @media (max-width: 860px) { .sheet-card { left: 8px; right: 8px; bottom: 70px; max-height: calc(100svh - 90px); } }
       .menu-open [data-nudge] { opacity: 0 !important; pointer-events: none !important; } /* the guide nudge never sits on the open menu */
       /* Opening: the sheet rises from the bottom; the content starts further down and catches up, as if carried by
          the sheet's momentum. The build on the left lands a beat before the links on the right. Closing is quicker, no stagger. */

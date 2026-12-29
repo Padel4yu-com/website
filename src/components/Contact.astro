@@ -1,0 +1,80 @@
+---
+// "Start a project": text and contact on the left, the request form on the right.
+// Used twice: as the last section of the page, and in the card that slides up from the bottom menu (sheet).
+interface Props { sheet?: boolean }
+const { sheet = false } = Astro.props;
+---
+<section id={sheet ? undefined : 'contact'} class:list={['contact', { 'is-sheet': sheet }]}>
+  <div class="contact-l">
+    <p class="label">Start a project</p>
+    {sheet ? <h2 class="h-big">Tell us about the place.</h2> : <h2 class="h-big" data-reveal="up">Tell us about the place.</h2>}
+    <p class="soft">Where it is, indoor or outdoor, how many courts. We come back with a first plan and a quotation.</p>
+    <p class="label contact-person">Damir Pastuhović · Co-founder, Sales Director</p>
+    <p class="contact-lines"><a href="tel:+46723997586">+46 (0) 72 399 75 86</a><a href="mailto:info@padel4yu.com">info@padel4yu.com</a></p>
+  </div>
+  <form class="form" onsubmit="event.preventDefault(); this.querySelector('[data-note]').hidden = false;">
+    <fieldset class="choose">
+      <legend class="label">Your project</legend>
+      <div class="choose-row">
+        {['Hotel or resort', 'Private villa', 'Club or investor', 'Other'].map((o, i) => (
+          <label><input type="radio" name="type" value={o} checked={i === 0} /><span>{o}</span></label>
+        ))}
+      </div>
+    </fieldset>
+    <label class="field"><span class="label">Name</span><input name="name" autocomplete="name" required /></label>
+    <label class="field"><span class="label">Email</span><input name="email" type="email" autocomplete="email" required /></label>
+    <label class="field"><span class="label">Where is the site?</span><input name="place" /></label>
+    <label class="field"><span class="label">Anything else</span><textarea name="message" rows={sheet ? 2 : 3}></textarea></label>
+    <label class="consent"><input type="checkbox" required /> <span>I agree to the processing of my personal data in line with the <a href="#">privacy policy</a>.</span></label>
+    <button class="send" type="submit">Send</button>
+    <p class="soft" data-note hidden>Preview: the form is connected at launch.</p>
+  </form>
+</section>
+
+<script>
+  // "Your project": the black fill slides to the chosen option. Placed again when the card opens (it has no size while hidden).
+  document.querySelectorAll<HTMLElement>('.choose-row').forEach((fs) => {
+    const fill = document.createElement('i'); fill.className = 'choose-fill'; fill.setAttribute('aria-hidden', 'true'); fs.prepend(fill);
+    const place = (instant = false) => {
+      const span = fs.querySelector<HTMLElement>('input:checked + span'); if (!span) return;
+      const a = fs.getBoundingClientRect(), r = span.getBoundingClientRect();
+      if (instant) fill.style.transition = 'none';
+      fill.style.transform = `translate(${r.left - a.left}px, ${r.top - a.top}px)`;
+      fill.style.width = r.width + 'px'; fill.style.height = r.height + 'px';
+      if (instant) { void fill.offsetWidth; fill.style.transition = ''; }
+    };
+    fs.addEventListener('change', () => place());
+    document.fonts.ready.then(() => place(true)); addEventListener('resize', () => place(true));
+    addEventListener('sheet-open', () => place(true));
+  });
+</script>
+
+<style>
+  .contact { display: grid; grid-template-columns: 1fr 1fr; gap: 8vw; padding: clamp(96px, 12vw, 180px) var(--pad); border-top: 1px solid var(--line); }
+  .h-big { font-size: clamp(40px, 6vw, 92px); font-weight: 500; letter-spacing: -.045em; line-height: .98; margin-top: 18px; max-width: 14ch; }
+  .soft { color: var(--soft); }
+  .contact .soft { font-size: 19px; max-width: 36ch; margin-top: 28px; }
+  .contact-person { margin-top: 40px; }
+  .contact-lines { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; font-size: 22px; letter-spacing: -.02em; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--soft); }
+  .consent a { border-bottom: 1px solid var(--line); }
+  .form { display: flex; flex-direction: column; gap: 22px; }
+  .choose { border: 0; }
+  .choose-row { display: flex; flex-wrap: wrap; position: relative; }
+  .choose :global(.choose-fill) { position: absolute; left: 0; top: 0; z-index: 0; background: var(--ink); pointer-events: none; transition: transform .5s var(--ease), width .5s var(--ease), height .5s var(--ease); }
+  .choose label { position: relative; z-index: 1; cursor: pointer; }
+  .choose legend { margin-bottom: 12px; }
+  .choose input { position: absolute; opacity: 0; }
+  .choose span { display: block; border: 1px solid var(--ink); margin: 0 -1px -1px 0; padding: 11px 16px; font-stretch: 75%; font-weight: 500; font-size: 13px; letter-spacing: .06em; text-transform: uppercase; transition: color .35s .1s; }
+  .choose input:checked + span { color: var(--cream); }
+  :global(html:not(.js)) .choose input:checked + span { background: var(--ink); }
+  .choose input:focus-visible + span { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .field { display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+  .field input, .field textarea { font: inherit; font-size: 20px; border: 0; background: transparent; color: var(--ink); outline: none; resize: vertical; }
+  .send { align-self: flex-start; background-color: var(--orange); color: #fff; padding: 16px 36px; font-stretch: 75%; font-weight: 600; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+  /* In the card: same design, tighter. */
+  .is-sheet { border-top: 0; padding: clamp(28px, 3.4vw, 56px) clamp(20px, 2.6vw, 44px); gap: 6vw; }
+  .is-sheet .h-big { font-size: clamp(36px, 4.4vw, 72px); }
+  .is-sheet .form { gap: 16px; }
+  @media (max-width: 860px) { .contact { grid-template-columns: 1fr; } }
+</style>
