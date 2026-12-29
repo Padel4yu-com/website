@@ -293,10 +293,10 @@ const faqSchema = {
       </div>
       <div class="faq-list">
         {faq.map(([q, a], i) => (
-          <details data-reveal="up" style={`--d:${i * 0.04}s`}>
-            <summary><span class="num">{pad(i)}</span><span class="faq-q">{q}</span><span class="label faq-open">Read</span></summary>
-            <p>{a}</p>
-          </details>
+          <div class="qa" data-reveal="up" style={`--d:${i * 0.04}s`}>
+            <h3><button class="faq-btn" type="button" aria-expanded="false" aria-controls={`faq-a-${i}`}><span class="num">{pad(i)}</span><span class="faq-q">{q}</span><span class="label faq-open">Read</span></button></h3>
+            <div class="faq-a" id={`faq-a-${i}`}><div><p>{a}</p></div></div>
+          </div>
         ))}
       </div>
     </section>
@@ -401,25 +401,13 @@ const faqSchema = {
     }));
 
     // FAQ: answers slide open and closed instead of snapping; only one is open at a time.
-    const faqs = [...document.querySelectorAll<HTMLDetailsElement>('.faq details')];
-    const setOpen = (d: HTMLDetailsElement, opening: boolean) => {
-      const body = d.querySelector<HTMLElement>('p')!;
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { d.open = opening; return; }
-      if (opening) d.open = true;
-      const h = body.scrollHeight;
-      d.classList.toggle('opening', opening);
-      body.getAnimations().forEach((x) => x.cancel());
-      const anim = body.animate(
-        opening ? [{ height: '0px', opacity: 0, transform: 'translateY(-8px)' }, { height: h + 'px', opacity: 1, transform: 'none' }]
-                : [{ height: h + 'px', opacity: 1 }, { height: '0px', opacity: 0 }],
-        { duration: opening ? 700 : 420, easing: getComputedStyle(document.documentElement).getPropertyValue('--ease').trim() || 'ease' });
-      anim.onfinish = () => { if (!opening) d.open = false; d.classList.remove('opening'); };
-    };
-    faqs.forEach((d) => d.querySelector('summary')!.addEventListener('click', (e) => {
-      e.preventDefault();
-      const opening = !d.open;
-      if (opening) faqs.forEach((o) => { if (o !== d && o.open) setOpen(o, false); });
-      setOpen(d, opening);
+    // The state flips the moment you click (class .open); CSS does the motion, so a second click mid-way simply turns it around.
+    const faqs = [...document.querySelectorAll<HTMLElement>('.faq .qa')];
+    const setOpen = (qa: HTMLElement, open: boolean) => { qa.classList.toggle('open', open); qa.querySelector('.faq-btn')!.setAttribute('aria-expanded', String(open)); };
+    faqs.forEach((qa) => qa.querySelector('.faq-btn')!.addEventListener('click', () => {
+      const open = !qa.classList.contains('open');
+      faqs.forEach((o) => { if (o !== qa && o.classList.contains('open')) setOpen(o, false); });
+      setOpen(qa, open);
     }));
 
 
@@ -691,15 +679,23 @@ const faqSchema = {
 
   /* 7b. FAQ */
   .faq-list { margin: 0 var(--pad); border-bottom: 1px solid var(--ink); }
-  details { border-top: 1px solid var(--ink); }
-  summary { list-style: none; display: grid; grid-template-columns: 60px 1fr auto; gap: 16px; align-items: baseline; padding: 18px 0; cursor: pointer; }
-  summary::-webkit-details-marker { display: none; }
+  .qa { border-top: 1px solid var(--ink); }
+  .qa h3 { font: inherit; margin: 0; }
+  .faq-btn { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 60px 1fr auto; gap: 16px; align-items: baseline; padding: 18px 0; cursor: pointer; }
+  .faq-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
   .faq-q { font-size: clamp(20px, 1.8vw, 28px); font-weight: 500; letter-spacing: -.03em; line-height: 1.15; }
   .faq-open { color: var(--soft); }
-  details[open] .faq-open { visibility: hidden; }
-  details p { padding: 0 0 26px 76px; color: var(--soft); max-width: 70ch; font-size: 18px; overflow: hidden; }
-  .faq-open { transition: opacity .3s; }
-  details.opening .faq-open { opacity: 0; }
+  .faq-a p { padding: 0 0 26px 76px; color: var(--soft); max-width: 70ch; font-size: 18px; }
+  /* Open and close: the row grows from 0fr to 1fr (no measuring, no snap at the end), the text fades and drops in after it. */
+  .faq-a { display: grid; grid-template-rows: 1fr; }
+  .faq-a > div { overflow: hidden; min-height: 0; }
+  :global(.js) .faq-a { grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease-out); }
+  :global(.js) .qa.open .faq-a { grid-template-rows: 1fr; transition-duration: .6s; }
+  :global(.js) .faq-a p { opacity: 0; transform: translateY(-12px); transition: opacity .2s, transform .45s var(--ease-out); }
+  :global(.js) .qa.open .faq-a p { opacity: 1; transform: none; transition: opacity .4s .08s, transform .6s var(--ease-out); }
+  .faq-open { transition: opacity .25s; }
+  .qa.open .faq-open { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .faq-a, :global(.js) .faq-a p { transition: none; } }
 
   /* 7c. Guide */
   .guide { display: grid; grid-template-columns: 1fr 1fr; margin-top: clamp(96px, 12vw, 180px); border-top: 1px solid var(--line); min-height: 80vh; }
@@ -800,8 +796,8 @@ const faqSchema = {
     .team { grid-column: auto; grid-template-columns: 1fr 1fr; }
     .guide-img { aspect-ratio: 4 / 3; }
     .spec > div { grid-template-columns: 1fr; gap: 4px; }
-    details p { padding-left: 0; }
-    summary { grid-template-columns: 40px 1fr; }
+    .faq-a p { padding-left: 0; }
+    .faq-btn { grid-template-columns: 40px 1fr; }
     .faq-open { display: none; }
     .proj.wide { grid-column: auto; }
     .proj { border-right: 0; }
