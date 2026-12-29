@@ -15,6 +15,7 @@ const projects = defineCollection({
     indoor: z.enum(['indoor', 'outdoor', 'both', 'confirm']).default('confirm'),
     photos: z.string(), // folder name under src/assets/projects/
     link: z.string().url().optional(),
+    headline: z.string().optional(), // short sales line, used where the project is featured (the menu)
     featured: z.boolean().default(false),
     order: z.number().default(99),
     confirm: z.array(z.string()).default([]), // facts still to confirm with Padel4yu
