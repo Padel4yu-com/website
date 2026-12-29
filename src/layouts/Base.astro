@@ -80,7 +80,7 @@ const nav = [
       </nav>
       <div class="right">
         <span class="lang hide-m" title="Croatian, Serbian and Slovenian follow">EN</span>
-        <a class="btn" href="#contact">Start a project</a>
+        <a class="btn" href="#start">Start a project</a>
         <button class="menu-btn show-m" type="button" data-menu aria-expanded="false">Menu</button>
       </div>
     </header>
@@ -96,7 +96,7 @@ const nav = [
       </a>
       <nav class="panel-links" aria-label="Menu">
         {nav.map(([label, href], i) => <a href={href} style={`--i:${i}`}>{label}</a>)}
-        <a href="#contact" style={`--i:${nav.length}`}>Start a project</a>
+        <a href="#start" style={`--i:${nav.length}`}>Start a project</a>
       </nav>
     </div>
     <!-- After the first screen the menu moves to the bottom, under the thumb; the line shows how far down the page you are. -->
@@ -108,7 +108,7 @@ const nav = [
       <a class="dock-home" href="#top" aria-label="Back to top"><Image src={ring} alt="" width={28} height={28} /></a>
       <div class="dock-r">
         <button class="pill" type="button" data-menu aria-expanded="false">Menu</button>
-        <a class="pill pill-cta" href="#contact" data-sheet-btn aria-expanded="false"><i aria-hidden="true"></i><span>Start a project</span></a>
+        <a class="pill pill-cta" href="#start" data-sheet-btn aria-expanded="false"><i aria-hidden="true"></i><span>Start a project</span></a>
       </div>
     </div>
     <div class="progress" aria-hidden="true"><i data-progress></i></div>
@@ -182,13 +182,14 @@ const nav = [
         sheetBtn.querySelector('span')!.textContent = open ? 'Close' : 'Start a project';
       };
       sheetBtn.addEventListener('click', (e) => { e.preventDefault(); toggleSheet(); });
-      // Every other "Start a project" / contact link on the page opens the card too, instead of scrolling down to the form.
-      document.addEventListener('click', (e) => {
-        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href="#contact"]');
-        if (!a || a === sheetBtn || a.closest('[data-sheet]')) return;
+      // Every "Start a project" link points at #start, which is no place on the page: the browser and the smooth scroller
+      // have nowhere to scroll to. A click opens the card where you are; the contact section stays at the bottom for readers.
+      const openFromLink = (e: Event) => {
         e.preventDefault(); e.stopPropagation();
         if (!sheet!.classList.contains('open')) toggleSheet();
-      }, true);
+      };
+      document.querySelectorAll<HTMLAnchorElement>('a[href="#start"]').forEach((a) => { if (a !== sheetBtn) a.addEventListener('click', openFromLink); });
+      if (location.hash === '#start') { history.replaceState(null, '', location.pathname + location.search); toggleSheet(); }
       sheet!.addEventListener('click', (e) => { if (e.target === sheet) toggleSheet(); });   // click beside the card closes it
       addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;

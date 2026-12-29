@@ -111,7 +111,7 @@ const faqSchema = {
       </div>
       <div class="hero-text intro">
         <p class="lede">In partnership with Greenset, we support you all the way, from the first idea to a court ready to play.</p>
-        <div class="hero-cta"><a class="cell cta" href="#contact">Book a video call</a><a class="cell" href="#guide">Download the guide</a></div>
+        <div class="hero-cta"><a class="cell cta" href="#start">Book a video call</a><a class="cell" href="#guide">Download the guide</a></div>
       </div>
       <p class="label hero-foot"><span>Olympia Padel, Vodice, Croatia</span><span>Scroll</span></p>
     </section>
@@ -125,7 +125,7 @@ const faqSchema = {
     <!-- 3. Three segments -->
     <section class="segments">
       {segments.map((s, i) => (
-        <a class="seg" href="#contact">
+        <a class="seg" href="#start">
           <Picture pictureAttributes={{ "data-reveal": "img" }} src={s.img} formats={fmt} alt={s.alt} widths={[600, 900, 1300]} sizes="(max-width: 860px) 100vw, 33vw" class="seg-img" />
           <div class="seg-text" data-reveal="up" style={`--d:${i * 0.08}s`}>
             <p class="label"><span class="num">{pad(i)}</span>{s.label}</p>
@@ -218,7 +218,7 @@ const faqSchema = {
             {specs.map(([k, v], r) => <div data-reveal="up" style={`--d:${(r + 3) * 0.04}s`}><dt>{k}</dt><dd>{v}</dd></div>)}
             <div data-reveal="up" style="--d:.4s"><dt>Where to see it</dt><dd>{m.seen}</dd></div>
           </dl>
-          <a class="cell cta model-cta" href="#contact">Ask about {m.name}</a>
+          <a class="cell cta model-cta" href="#start">Ask about {m.name}</a>
         </div>
       ))}
     </section>
