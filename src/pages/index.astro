@@ -14,8 +14,8 @@ const person = (name: string) => Object.entries(people).find(([p]) => p.includes
 const partnerLogos = import.meta.glob<{ default: ImageMetadata }>('../assets/partners/*.svg', { eager: true });
 // Logos are sized to the same visual weight, not the same height: each gets the same area (wide logos get lower, tall ones
 // higher), then an optical correction for how heavy the drawing is (bold block letters read bigger than fine script).
-const optical: Record<string, number> = { court22: .96, padeltotal: .94, kroatien: 1.1, aminess: 1.3, 'hotel-olympia': 1.38, travel: 1.12 };
-const partners = Object.entries(partnerLogos).filter(([p]) => !p.includes('greenset')).map(([p, m]) => {
+const optical: Record<string, number> = { greenset: .95, court22: .96, padeltotal: .94, kroatien: 1.1, aminess: 1.3, 'hotel-olympia': 1.38, travel: 1.12, 'padel-embassy': 1 };
+const partners = Object.entries(partnerLogos).sort(([a], [b]) => Number(b.includes('greenset')) - Number(a.includes('greenset'))).map(([p, m]) => {   // Greenset first, as the maker
   const file = p.split('/').pop()!, r = m.default.width / m.default.height;
   const k = Object.entries(optical).find(([key]) => file.startsWith(key))?.[1] ?? 1;
   const w = Math.min(150, Math.sqrt(2400 * r) * k, 44 * r * k);
@@ -621,11 +621,11 @@ const faqSchema = {
   .proj .soft { font-size: 15px; margin-top: 6px; }
 
   /* 5b. Partners */
-  .partners { padding: 72px var(--pad); display: grid; grid-template-columns: 1fr 3fr; gap: 24px; align-items: center; border-bottom: 1px solid var(--line); }
+  .partners { padding: 64px var(--pad) 72px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: center; border-bottom: 1px solid var(--line); }
   /* One row, logos spread edge to edge with equal space between them, all on one centre line. */
-  .logo-track { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
-  .logo-box { display: flex; align-items: center; justify-content: center; height: 64px; flex: none; }
-  .logo-box img { width: var(--lw); height: auto; filter: brightness(0); opacity: .72; }
+  .logo-track { display: flex; align-items: center; justify-content: space-between; gap: clamp(20px, 3vw, 48px); }
+  .logo-box { display: flex; align-items: center; justify-content: center; height: 64px; flex: 0 1 var(--lw); min-width: 0; }   /* all eight share the row and shrink evenly on narrower screens */
+  .logo-box img { width: 100%; max-width: var(--lw); height: auto; filter: brightness(0); opacity: .72; }
   .logo-box.dup { display: none; }
 
   /* 6. Courts */
