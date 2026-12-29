@@ -329,7 +329,12 @@ const nav = [
       .pf-text > :nth-child(2) { --j: 1; } .pf-text > :nth-child(3) { --j: 2; } .pf-text > :nth-child(4) { --j: 3; }
       .panel-links { display: flex; flex-direction: column; }
       .panel-links a { font-size: 44px; font-weight: 500; letter-spacing: -.03em; line-height: 1.15; border-bottom: 1px solid var(--line); padding: 12px 0; transition: padding .3s var(--ease), color .25s; }
-      @media (hover: hover) { .panel-links a:hover { padding-left: 14px; color: var(--orange); } }
+      /* Hover: an arrow slides in from the left and pushes the word along, as if it is being picked. The word stays black. */
+      .panel-links a::before { content: ''; display: inline-block; vertical-align: .02em; width: 0; height: .62em; margin-right: 0; opacity: 0; background: currentColor;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M0 10h21M13 2l8 8-8 8' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") left center / auto 100% no-repeat;
+                mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M0 10h21M13 2l8 8-8 8' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E") left center / auto 100% no-repeat;
+        transition: width .55s var(--ease), margin-right .55s var(--ease), opacity .35s var(--ease); }
+      @media (hover: hover) { .panel-links a:hover::before { width: .75em; margin-right: .28em; opacity: 1; } }
       /* Wider than a phone: the newest build on the left, the menu on the right. Phones keep the plain list. */
       .panel-feature { display: none; }
       @media (min-width: 861px) {
