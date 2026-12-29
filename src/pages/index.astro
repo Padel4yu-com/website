@@ -363,10 +363,21 @@ const faqSchema = {
     // the right; the text and facts drop out downwards and the new ones come in from above. Backwards is the mirror.
     const courts = document.querySelector<HTMLElement>('[data-courts]');
     let cur = 0;
+    const tabs = courts?.querySelector<HTMLElement>('.tabs');
+    const tabFill = document.createElement('i'); tabFill.className = 'tab-fill'; tabFill.setAttribute('aria-hidden', 'true');
+    const placeTab = (instant = false) => {
+      const on = tabs?.querySelector<HTMLElement>('.tab.on'); if (!tabs || !on) return;
+      if (instant) tabFill.style.transition = 'none';
+      tabFill.style.transform = `translate(${on.offsetLeft}px, ${on.offsetTop}px)`;
+      tabFill.style.width = on.offsetWidth + 'px'; tabFill.style.height = on.offsetHeight + 'px';
+      if (instant) { void tabFill.offsetWidth; tabFill.style.transition = ''; }
+    };
+    if (tabs) { tabs.prepend(tabFill); document.fonts.ready.then(() => placeTab(true)); addEventListener('resize', () => placeTab(true)); }
     courts?.querySelectorAll<HTMLElement>('[data-tab]').forEach((tab, k) => tab.addEventListener('click', () => {
       if (k === cur) return;
       const dir = k > cur ? 1 : -1; cur = k;
       courts.querySelectorAll('[data-tab]').forEach((el, n) => { el.classList.toggle('on', n === k); el.setAttribute('aria-selected', String(n === k)); });
+      placeTab();
       const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
       courts.querySelectorAll<HTMLElement>('.sw').forEach((sw) => {
         const x = sw.dataset.axis === 'x', r = Number(getComputedStyle(sw).getPropertyValue('--r') || -1);
@@ -620,9 +631,14 @@ const faqSchema = {
   /* 6. Courts */
   .courts, .process, .faq { padding: clamp(96px, 12vw, 180px) 0 0; }
   .tabs { display: flex; padding: 0 var(--pad); margin-bottom: 40px; }
-  .tab { color: var(--ink); background-color: transparent; backdrop-filter: none; }
-  .tab.on { background-size: 100% 100%; }
-  .tab.on, .tab:hover { color: var(--cream); }
+  /* Model tabs: one black block slides to the chosen model (no fill-from-left hover here). */
+  .tabs { position: relative; }
+  .tab { position: relative; z-index: 1; color: var(--ink); background: none !important; backdrop-filter: none; transition: color .5s var(--ease); outline: none; }
+  .tab.on { color: var(--cream); }
+  :global(html:not(.js)) .tab.on { background: var(--ink) !important; }
+  .tab:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+  .tabs :global(.tab-fill) { position: absolute; left: 0; top: 0; z-index: 0; background: var(--ink); pointer-events: none; transition: transform .7s var(--ease), width .7s var(--ease); }
+  @media (hover: hover) { .tab:not(.on):hover { background: rgba(11,11,11,.06) !important; } }
   .model { padding: 0 var(--pad); }
   /* Swap masks: every copy sits in the same cell; only the current one shows, the rest wait out of sight. */
   .sw { display: grid; overflow: hidden; }
