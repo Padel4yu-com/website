@@ -205,22 +205,28 @@ const faqSchema = {
       <div class="tabs" role="tablist">
         {models.map((m, i) => <button type="button" role="tab" class={`cell tab${i === 0 ? ' on' : ''}`} data-tab={i} aria-selected={i === 0 ? 'true' : 'false'}>{m.name}</button>)}
       </div>
-      {models.map((m, i) => (
-        <div class={`model${i === 0 ? ' on' : ''}`} data-model={i} role="tabpanel">
-          <div class="model-top">
-            <p class="model-line" data-reveal="up">{m.line}</p>
-            <Picture pictureAttributes={{ "data-reveal": "img" }} src={court(m.id)} formats={fmt} alt={`Greenset ${m.name} padel court`} widths={[600, 1000, 1400]} sizes="(max-width: 860px) 100vw, 45vw" class="court-img" />
+      <!-- One sheet for all three models. Every value that changes sits in a mask (.sw) holding one copy per model;
+           switching slides the old copy out and the new one in: the court sideways, the text and facts up or down. -->
+      <div class="model on" role="tabpanel" data-model>
+        <div class="model-top">
+          <p class="model-line sw" data-axis="y" data-reveal="up">{models.map((m, i) => <span class:list={['swi', { on: i === 0 }]} data-m={i}>{m.line}</span>)}</p>
+          <div class="court-stage sw" data-axis="x" data-reveal="img">
+            {models.map((m, i) => <Picture pictureAttributes={{ class: i === 0 ? 'swi on' : 'swi', 'data-m': String(i) }} src={court(m.id)} formats={fmt} alt={i === 0 ? `Greenset ${m.name} padel court` : ''} widths={[600, 1000, 1400]} sizes="(max-width: 860px) 100vw, 45vw" class="court-img" />)}
           </div>
-          <dl class="spec">
-            <div data-reveal="up"><dt>Model</dt><dd class="court-name">{m.name}</dd></div>
-            <div data-reveal="up" style="--d:.04s"><dt>Use</dt><dd>Outdoor and indoor</dd></div>
-            <div data-reveal="up" style="--d:.08s"><dt>Glass walls</dt><dd>{m.glass[0]} outdoor · {m.glass[1]} indoor</dd></div>
-            {specs.map(([k, v], r) => <div data-reveal="up" style={`--d:${(r + 3) * 0.04}s`}><dt>{k}</dt><dd>{v}</dd></div>)}
-            <div data-reveal="up" style="--d:.4s"><dt>Where to see it</dt><dd>{m.seen}</dd></div>
-          </dl>
-          <a class="cell cta model-cta" href="#start">Ask about {m.name}</a>
         </div>
-      ))}
+        <dl class="spec">
+          {[
+            ['Model', models.map((m) => m.name), 'court-name'],
+            ['Use', models.map(() => 'Outdoor and indoor')],
+            ['Glass walls', models.map((m) => `${m.glass[0]} outdoor · ${m.glass[1]} indoor`)],
+            ...specs.map(([k, v]) => [k, models.map(() => v)]),
+            ['Where to see it', models.map((m) => m.seen)],
+          ].map(([k, vals, cls], r) => (
+            <div data-reveal="up" style={`--d:${r * 0.04}s`}><dt>{k}</dt><dd class:list={['sw', cls]} data-axis="y" style={`--r:${r}`}>{(vals as string[]).map((v, i) => <span class:list={['swi', { on: i === 0 }]} data-m={i}>{v}</span>)}</dd></div>
+          ))}
+        </dl>
+        <a class="cell cta model-cta" href="#start">Ask about&nbsp;<span class="sw" data-axis="y">{models.map((m, i) => <span class:list={['swi', { on: i === 0 }]} data-m={i}>{m.name}</span>)}</span></a>
+      </div>
     </section>
 
     <!-- 6b. Process -->
@@ -353,11 +359,31 @@ const faqSchema = {
       items.forEach((el, k) => el.addEventListener('click', () => { v = k; lastInput = performance.now() - IDLE + 600; render(); }));
     }
 
-    // Courts: tabs switch the model.
+    // Courts: tabs switch the model. Forward (STEEL → VISION → TECHNIC): the court leaves left and the next comes in from
+    // the right; the text and facts drop out downwards and the new ones come in from above. Backwards is the mirror.
     const courts = document.querySelector<HTMLElement>('[data-courts]');
+    let cur = 0;
     courts?.querySelectorAll<HTMLElement>('[data-tab]').forEach((tab, k) => tab.addEventListener('click', () => {
+      if (k === cur) return;
+      const dir = k > cur ? 1 : -1; cur = k;
       courts.querySelectorAll('[data-tab]').forEach((el, n) => { el.classList.toggle('on', n === k); el.setAttribute('aria-selected', String(n === k)); });
-      courts.querySelectorAll('[data-model]').forEach((el, n) => el.classList.toggle('on', n === k));
+      const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      courts.querySelectorAll<HTMLElement>('.sw').forEach((sw) => {
+        const x = sw.dataset.axis === 'x', r = Number(getComputedStyle(sw).getPropertyValue('--r') || -1);
+        const delay = x ? 40 : r >= 0 ? 90 + r * 28 : 0;   // line first, court, then the facts row by row
+        const move = (p: number) => x ? `translateX(${p * 100}%)` : `translateY(${p * 105}%)`;
+        sw.querySelectorAll<HTMLElement>(':scope > .swi').forEach((el) => {
+          el.getAnimations().forEach((a) => a.cancel());
+          const was = el.classList.contains('on'), now = Number(el.dataset.m) === k;
+          el.classList.toggle('on', now);
+          if (quiet || (!was && !now)) return;
+          const out = x ? -dir : dir, inn = x ? dir : -dir;   // court: out to the left going forward; text: out downwards going forward
+          const opts = { duration: x ? 900 : 700, delay, easing: 'cubic-bezier(.77,0,.18,1)', fill: 'both' as FillMode };
+          const a = el.animate(was ? [{ transform: 'none', visibility: 'visible' }, { transform: move(out), visibility: 'visible' }]
+                                   : [{ transform: move(inn), visibility: 'visible' }, { transform: 'none', visibility: 'visible' }], opts);
+          a.onfinish = () => a.cancel();
+        });
+      });
     }));
 
     // FAQ: answers slide open and closed instead of snapping; only one is open at a time.
@@ -597,12 +623,17 @@ const faqSchema = {
   .tab { color: var(--ink); background-color: transparent; backdrop-filter: none; }
   .tab.on { background-size: 100% 100%; }
   .tab.on, .tab:hover { color: var(--cream); }
-  .model { display: none; padding: 0 var(--pad); }
-  .model.on { display: block; }
+  .model { padding: 0 var(--pad); }
+  /* Swap masks: every copy sits in the same cell; only the current one shows, the rest wait out of sight. */
+  .sw { display: grid; overflow: hidden; }
+  .sw > :global(.swi) { grid-area: 1 / 1; visibility: hidden; }
+  .sw > :global(.swi.on) { visibility: visible; }
+  .model-cta .sw { display: inline-grid; vertical-align: top; }
+  .court-stage { overflow: hidden; }
   .model-top { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; align-items: end; margin-bottom: 56px; }
   .model-line { font-size: clamp(30px, 3.6vw, 56px); font-weight: 500; letter-spacing: -.04em; line-height: 1.04; max-width: 16ch; }
   .court-img { aspect-ratio: 4 / 3; }
-  .court-img :global(img) { object-fit: contain; mix-blend-mode: multiply; }
+  .court-img { display: block; width: 100%; height: auto; object-fit: contain; }
   .court-name { font-weight: 700; font-stretch: 62%; font-size: 28px; letter-spacing: .02em; }
   .model-cta { display: inline-flex; margin-top: 40px; }
 
