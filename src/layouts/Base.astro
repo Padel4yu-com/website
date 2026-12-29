@@ -223,11 +223,23 @@ const nav = [
       else {
         const rio = new IntersectionObserver((es) => es.forEach((e) => {
           if (!e.isIntersecting) return;
-          const el = e.target as HTMLElement; el.classList.add('in'); rio.unobserve(el);
-          // once the reveal has played, drop its clip and zoom so the picture costs nothing while scrolling
-          setTimeout(() => el.classList.add('done'), 2000);
+          const el = e.target as HTMLElement; rio.unobserve(el);
+          // a photo opens only once it has loaded, so the reveal never shows an empty box with the picture snapping in after
+          const img = el.querySelector('img');
+          const ready = img && !img.complete ? new Promise((r) => { img.loading = 'eager'; img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); }) : Promise.resolve();
+          ready.then(() => img?.decode?.().catch(() => {})).then(() => {
+            el.classList.add('in');
+            // once the reveal has played, drop its clip and zoom so the picture costs nothing while scrolling
+            setTimeout(() => el.classList.add('done'), 2000);
+          });
         }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
         reveal.forEach((el) => rio.observe(el));
+        // start loading photos a screen ahead, so they are ready by the time they scroll in
+        const pre = new IntersectionObserver((es) => es.forEach((e) => {
+          if (!e.isIntersecting) return; pre.unobserve(e.target);
+          const img = e.target.querySelector('img'); if (img) img.loading = 'eager';
+        }), { rootMargin: '0px 0px 120% 0px' });
+        reveal.forEach((el) => { if (el.querySelector('img')) pre.observe(el); });
       }
     
       // Footer: seen from above. Three padel balls drop from behind the camera, rush past the lens,
