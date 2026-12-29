@@ -172,7 +172,7 @@ const faqSchema = {
       </div>
       <div class="proj-grid">
         {projects.map((p, i) => (
-          <article class={`proj${i < 2 ? ' wide' : ''}`}>
+          <article id={`project-${p.id}`} class={`proj${i < 2 ? ' wide' : ''}`}>
             <Picture pictureAttributes={{ "data-reveal": "img" }} src={photo(p.data.photos, 1)} formats={fmt} alt={`${p.data.name}, ${p.data.place}`} widths={[500, 800, 1200]} sizes={i < 2 ? '(max-width: 860px) 100vw, 50vw' : '(max-width: 860px) 100vw, 25vw'} class="proj-img" />
             <p class="label proj-meta"><span>{pad(i)}</span><span>{segmentName[p.data.segment]}</span><span>{p.data.place}, {p.data.country}</span></p>
             <h3>{p.data.name}</h3>

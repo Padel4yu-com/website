@@ -85,7 +85,7 @@ const nav = [
       </div>
     </header>
     <div class="panel" data-panel hidden>
-      <a class="panel-feature" href="#projects">
+      <a class="panel-feature" href={`#project-${latest.id}`}>
         <Picture src={latestImg} formats={['avif', 'webp']} widths={[600, 900, 1300]} sizes="50vw" alt={`${latest.data.name}, ${latest.data.place}`} class="pf-img" />
         <span class="pf-text">
           <span class="label">Latest build · {latest.data.place}, {latest.data.country}</span>
@@ -195,7 +195,7 @@ const nav = [
         if (e.key !== 'Escape') return;
         if (sheet!.classList.contains('open')) toggleSheet(); else if (panel!.classList.contains('open')) toggle();
       });
-      panel?.addEventListener('click', (e) => { if ((e.target as HTMLElement).tagName === 'A') toggle(); });
+      panel?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) toggle(); });   // a click on the photo or text inside a link counts too
 
       // Header sits over the first photo; past it, the menu moves to the bottom dock.
       const top = document.querySelector<HTMLElement>('[data-top]')!;
