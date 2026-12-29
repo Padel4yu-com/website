@@ -3,6 +3,7 @@
 // Speed: static HTML, no outside requests, AVIF/WebP in several sizes, one small script.
 import Base from '../layouts/Base.astro';
 import Contact from '../components/Contact.astro';
+import heroFirst from '../assets/hero/olympia-hero-first.jpg';
 import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 
@@ -100,8 +101,8 @@ const faqSchema = {
   <main>
     <!-- 1. Hero -->
     <section class="hero">
-      <Picture src={photo('olympia-vodice', 2)} formats={fmt} alt="Olympia Padel by the sea at Vodice" widths={[800, 1400, 2000, 2400]} sizes="100vw" loading="eager" fetchpriority="high" class="cover" />
-      <video class="cover hero-film" muted loop playsinline preload="none" aria-hidden="true" data-hero-film>
+      <Picture src={heroFirst} formats={fmt} alt="Olympia Padel by the sea at Vodice" widths={[800, 1438]} sizes="100vw" loading="eager" fetchpriority="high" class="cover" />
+      <video class="cover hero-film" muted loop playsinline preload="auto" aria-hidden="true" data-hero-film>
         <source src={`${base}video/olympia-hero-720.mp4`} type="video/mp4" media="(max-width: 860px)" />
         <source src={`${base}video/olympia-hero.mp4`} type="video/mp4" />
       </video>
@@ -446,10 +447,15 @@ const faqSchema = {
     const film = document.querySelector<HTMLVideoElement>('[data-hero-film]');
     const saveData = (navigator as any).connection?.saveData;
     if (film && !matchMedia('(prefers-reduced-motion: reduce)').matches && !saveData) {
-      const start = () => { film.preload = 'auto'; film.load(); film.addEventListener('playing', () => film.classList.add('on'), { once: true }); film.play().catch(() => {}); };
-      if (document.readyState === 'complete') setTimeout(start, 300); else addEventListener('load', () => setTimeout(start, 300), { once: true });
-      watch(film.closest('.hero'), () => { if (film.preload === 'auto') film.play().catch(() => {}); }, () => film.pause());
-    }
+      film.play().catch(() => {});
+      watch(film.closest('.hero'), () => film.play().catch(() => {}), () => film.pause());
+    } else if (film) film.preload = 'none';
+    // Start the opening once the film is playing, or after 1.6 s if the connection is slow (the first frame is already showing).
+    const hero = document.querySelector<HTMLElement>('.hero');
+    const go = () => hero?.classList.add('go');
+    if (film && !film.paused && film.readyState >= 3) go();
+    else { film?.addEventListener('playing', go, { once: true }); setTimeout(go, 1600); }
+    if (!film || film.preload === 'none') go();
 
     // Nudge: shows once you have scrolled a bit, goes away when the guide is reached or after a tap.
     const nudge = document.querySelector<HTMLElement>('[data-nudge]'), guide = document.getElementById('guide');
@@ -565,8 +571,10 @@ const faqSchema = {
   :global(.js) .intro > :nth-child(2) { animation-delay: .25s; }
   :global(.js) .intro > :nth-child(3) { animation-delay: .4s; }
   :global(.js) .intro > :nth-child(4) { animation-delay: .5s; }
-  .hero-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.6s ease; }
-  .hero-film.on { opacity: 1; }
+  /* The film starts at once; under it sits its own first frame, so there is never a cross-fade from a different picture. */
+  .hero-film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* The opening waits until the film can play (or 1.6 s at most), so the blinds open onto moving film. */
+  :global(.js) .hero:not(.go) .blinds span, :global(.js) .hero:not(.go) .intro > *, :global(.js) .hero:not(.go) h1 .ch > span { animation-play-state: paused; }
   .hero h1 { word-spacing: .1em; }
   .hero h1 .w { display: inline-block; white-space: nowrap; word-spacing: normal; }
   .hero h1 .ch { display: inline-block; overflow: hidden; padding: .16em .06em .22em; margin: -.16em -.06em -.22em; vertical-align: top; }
@@ -575,7 +583,6 @@ const faqSchema = {
   :global(.js) .hero-head.intro > h1 { opacity: 1; transform: none; animation: none; }
   @keyframes letter { to { transform: none; } }
   @media (prefers-reduced-motion: reduce) { .js .hero h1 .ch > span { transform: none; } }
-  .hero > picture img { animation: settle 2.4s var(--ease) both; }
   @keyframes rise { to { opacity: 1; transform: none; } }
   @keyframes settle { from { transform: scale(1.08); } to { transform: none; } }
   [data-reveal="img"] { overflow: hidden; }
